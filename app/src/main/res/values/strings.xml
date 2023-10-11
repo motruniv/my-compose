@@ -1,5 +1,12 @@
 <resources>
+
     <string name="app_name">MyCompose</string>
     <string name="hello_view">Hello</string>
     <string name="jetpack_compose_modern_toolkit">Jetpack Compose is a modern toolkit for building native Android UI. Compose simplifies and accelerates UI development on Android with less code, powerful tools, and intuitive Kotlin APIs.</string>
+    
+    <string name="text_composable">Text composable</string>
+    <string name="image_composable">Image composable</string>
+    <string name="row_composable">Row composable</string>
+    <string name="column_composable">Column composable</string>
+
 </resources>
