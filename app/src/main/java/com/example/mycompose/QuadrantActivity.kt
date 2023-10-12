@@ -72,8 +72,9 @@ fun Quadrant(modifier: Modifier = Modifier) {
 
 @Composable
 private fun InfoBox(modifier: Modifier, @StringRes titleResId: Int, backgroundRgbColor: Long) {
-    Box(
-        contentAlignment = Alignment.Center,
+    Column(
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxSize()
             .background(color = Color(backgroundRgbColor))
