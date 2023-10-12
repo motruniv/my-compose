@@ -3,6 +3,7 @@ package com.example.mycompose
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.MaterialTheme
@@ -39,49 +40,45 @@ class QuadrantActivity : ComponentActivity() {
 @Composable
 fun Quadrant(modifier: Modifier = Modifier) {
     Row(modifier.fillMaxSize()) {
-        Column(modifier = modifier.weight(weight = 1F, fill = true)) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = modifier
-                    .fillMaxSize()
-                    .weight(weight = 1F, fill = true)
-                    .background(color = Color(0xFFEADDFF))
-            ) {
-                Text(text = stringResource(id = R.string.text_composable))
-            }
+        Column(modifier = modifier.weight(weight = 1F)) {
+            InfoBox(
+                modifier = Modifier.weight(weight = 1F),
+                titleResId = R.string.text_composable,
+                backgroundRgbColor = 0xFFEADDFF
+            )
 
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = modifier
-                    .fillMaxSize()
-                    .weight(weight = 1F, fill = true)
-                    .background(color = Color(0xFFB69DF8))
-            ) {
-                Text(text = stringResource(id = R.string.row_composable))
-            }
+            InfoBox(
+                modifier = Modifier.weight(weight = 1F),
+                titleResId = R.string.row_composable,
+                backgroundRgbColor = 0xFFB69DF8
+            )
         }
 
         Column(modifier = modifier.weight(weight = 1F, fill = true)) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = modifier
-                    .fillMaxSize()
-                    .weight(weight = 1F, fill = true)
-                    .background(color = Color(0xFFD0BCFF))
-            ) {
-                Text(text = stringResource(id = R.string.image_composable))
-            }
+            InfoBox(
+                modifier = Modifier.weight(weight = 1F),
+                titleResId = R.string.image_composable,
+                backgroundRgbColor = 0xFFD0BCFF
+            )
 
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = modifier
-                    .fillMaxSize()
-                    .weight(weight = 1F, fill = true)
-                    .background(color = Color(0xFFF6EDFF))
-            ) {
-                Text(text = stringResource(id = R.string.column_composable))
-            }
+            InfoBox(
+                modifier = Modifier.weight(weight = 1F),
+                titleResId = R.string.column_composable,
+                backgroundRgbColor = 0xFFF6EDFF
+            )
         }
+    }
+}
+
+@Composable
+private fun InfoBox(modifier: Modifier, @StringRes titleResId: Int, backgroundRgbColor: Long) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .fillMaxSize()
+            .background(color = Color(backgroundRgbColor))
+    ) {
+        Text(text = stringResource(id = titleResId))
     }
 }
 
