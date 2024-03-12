@@ -59,6 +59,7 @@ dependencies {
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycle_version"
     implementation 'androidx.activity:activity-compose:1.8.2'
+    implementation "androidx.navigation:navigation-compose:$nav_version"
 
     implementation 'joda-time:joda-time:2.7'
 
@@ -67,11 +68,14 @@ dependencies {
     testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutines_version"
 
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+    androidTestImplementation "androidx.test.espresso:espresso-intents:3.5.1"
     androidTestImplementation "com.google.truth:truth:$truth_version"
 
     androidTestImplementation platform("androidx.compose:compose-bom:$compose_bom_version")
     androidTestImplementation "androidx.compose.ui:ui-test-junit4"
+
+    androidTestImplementation "androidx.navigation:navigation-testing:$nav_version"
 
     debugImplementation platform("androidx.compose:compose-bom:$compose_bom_version")
     debugImplementation "androidx.compose.ui:ui-tooling"
