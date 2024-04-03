@@ -10,7 +10,9 @@ import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.joda.time.DateTime
 import org.junit.Assert
 import org.junit.Test
@@ -29,12 +31,31 @@ class LearningCoroutinesTest {
         runBlocking {
             launch { // launch a new coroutine and continue
                 delay(1000L) // non-blocking delay for 1 second (default time unit is ms)
-//                sleep(1000L) // this is also non-blocking delay
+//                sleep(1000L) // this is BLOCKING delay
                 println("World!") // print after delay
             }
 
             println("Hello") // main coroutine continues while a previous one is delayed
         }
+    }
+
+    @Test
+    fun testCoroutines_01_proveSleepIsBlocking() {
+        val singleThreadDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+        Dispatchers.setMain(singleThreadDispatcher)
+
+        runBlocking(context = Dispatchers.Main) {
+            launch { // launch a new coroutine and continue
+//                delay(1000L) // non-blocking delay for 1 second (default time unit is ms)
+                sleep(1000L) // this is BLOCKING delay
+                log("World!") // print after delay
+            }
+
+            delay(500L)
+            log("Hello") // main coroutine continues while a previous one is delayed
+        }
+
+        Dispatchers.resetMain()
     }
 
     fun sleep(millis: Long) {

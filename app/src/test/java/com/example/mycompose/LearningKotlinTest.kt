@@ -104,7 +104,7 @@ class LearningKotlinTest {
 
     class Pupil
 
-    class Player {
+    open class Player {
         init {
             println("Initialization block")
         }
@@ -121,12 +121,37 @@ class LearningKotlinTest {
 
             println("$ave $name")
         }
+
+        override fun toString(): String {
+            return name ?: "UNDEFINED"
+        }
+
+        companion object : Player() { // Special Player instance
+            init {
+                println("Init companion object")
+            }
+        }
     }
 
     @Test
     fun testPlayer() {
-//        TODO("Test")
-        val player = Player()
+        val player1 = Player()
+        println("  player1: $player1")
+
+        val player2 = Player()
+        player2.name = "Jonny"
+        println("  player2: $player2")
+
+        val player3 = Player
+        player3.name = "Ivan"
+        println("  player3: $player3")
+
+        val player4 = Player
+        player4.name = "Lesyk"
+        println("  player4: $player4")
+
+        println()
+        println("  player1: $player1\n  player2: $player2\n  player3: $player3\n  player4: $player4")
     }
 
     class Sword(_name: String) {
