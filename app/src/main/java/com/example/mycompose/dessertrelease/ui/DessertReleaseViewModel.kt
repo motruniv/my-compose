@@ -22,13 +22,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.dessertrelease.DessertReleaseApplication
-import com.example.mycompose.R
 import com.example.dessertrelease.data.UserPreferencesRepository
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import com.example.mycompose.R
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
 
 /*
  * View model of Dessert Release components
@@ -36,6 +33,8 @@ import kotlinx.coroutines.launch
 class DessertReleaseViewModel(
     private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
+    private val isLinearLayoutInit = runBlocking { userPreferencesRepository.isLinearLayout.first() }
+
     // UI states access for various [DessertReleaseUiState]
     val uiState: StateFlow<DessertReleaseUiState> =
         userPreferencesRepository.isLinearLayout.map { isLinearLayout ->
@@ -46,7 +45,7 @@ class DessertReleaseViewModel(
             // 5 seconds stop delay is added to ensure it flows continuously
             // for cases such as configuration change
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = DessertReleaseUiState()
+            initialValue = DessertReleaseUiState(isLinearLayoutInit)
         )
 
     /*
