@@ -21,7 +21,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.dessertrelease.DessertReleaseApplication
+import com.example.mycompose.MyComposeApplication
 import com.example.dessertrelease.data.UserPreferencesRepository
 import com.example.mycompose.R
 import kotlinx.coroutines.*
@@ -61,8 +61,8 @@ class DessertReleaseViewModel(
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val application = (this[APPLICATION_KEY] as DessertReleaseApplication)
-                DessertReleaseViewModel(application.userPreferencesRepository)
+                val application = (this[APPLICATION_KEY] as MyComposeApplication)
+                DessertReleaseViewModel(application.container.userPreferencesRepository)
             }
         }
     }

@@ -13,29 +13,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.example.dessertrelease
+package com.example.mycompose
 
 import android.app.Application
-import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.preferencesDataStore
-import com.example.dessertrelease.data.UserPreferencesRepository
-
-private const val LAYOUT_PREFERENCE_NAME = "layout_preferences"
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-    name = LAYOUT_PREFERENCE_NAME
-)
 
 /*
  * Custom app entry point for manual dependency injection
  */
-class DessertReleaseApplication: Application() {
-    // FIXME: move userPreferencesRepository to the AppContainer file
-    lateinit var userPreferencesRepository: UserPreferencesRepository
+class MyComposeApplication: Application() {
+    lateinit var container: AppContainer
 
     override fun onCreate() {
         super.onCreate()
-        userPreferencesRepository = UserPreferencesRepository(dataStore)
+        container = AppDataContainer(this)
     }
 }
