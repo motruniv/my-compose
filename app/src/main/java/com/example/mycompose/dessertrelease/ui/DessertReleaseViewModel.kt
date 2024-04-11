@@ -24,6 +24,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.mycompose.MyComposeApplication
 import com.example.dessertrelease.data.UserPreferencesRepository
 import com.example.mycompose.R
+import com.example.mycompose.dessertrelease.data.UserSettingsRepository
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -31,7 +32,8 @@ import kotlinx.coroutines.flow.*
  * View model of Dessert Release components
  */
 class DessertReleaseViewModel(
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val userSettingsRepository: UserSettingsRepository
 ) : ViewModel() {
     private val isLinearLayoutInit = runBlocking { userPreferencesRepository.isLinearLayout.first() }
 
@@ -55,6 +57,7 @@ class DessertReleaseViewModel(
     fun selectLayout(isLinearLayout: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.saveLayoutPreference(isLinearLayout)
+            userSettingsRepository.incrementCounter()
         }
     }
 
@@ -62,7 +65,10 @@ class DessertReleaseViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val application = (this[APPLICATION_KEY] as MyComposeApplication)
-                DessertReleaseViewModel(application.container.userPreferencesRepository)
+                DessertReleaseViewModel(
+                    application.container.userPreferencesRepository,
+                    application.container.userSettingsRepository
+                )
             }
         }
     }
