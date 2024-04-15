@@ -64,7 +64,8 @@ fun DessertReleaseApp(
 ) {
     DessertReleaseScreen(
         uiState = dessertReleaseViewModel.uiState.collectAsState().value,
-        selectLayout = dessertReleaseViewModel::selectLayout
+        selectLayout = dessertReleaseViewModel::selectLayout,
+        selectRelease = dessertReleaseViewModel::selectRelease
     )
 }
 
@@ -72,9 +73,12 @@ fun DessertReleaseApp(
 @Composable
 private fun DessertReleaseScreen(
     uiState: DessertReleaseUiState,
-    selectLayout: (Boolean) -> Unit
+    selectLayout: (Boolean) -> Unit,
+    selectRelease: (String?) -> Unit
 ) {
     val isLinearLayout = uiState.isLinearLayout
+    val release = uiState.release
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -107,21 +111,28 @@ private fun DessertReleaseScreen(
         if (isLinearLayout) {
             DessertReleaseLinearLayout(
                 modifier = modifier.fillMaxWidth(),
-                contentPadding = innerPadding
+                contentPadding = innerPadding,
+                release = release,
+                selectRelease = selectRelease
             )
         } else {
             DessertReleaseGridLayout(
                 modifier = modifier,
                 contentPadding = innerPadding,
+                release = release,
+                selectRelease = selectRelease
             )
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DessertReleaseLinearLayout(
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(0.dp)
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    release: String? = null,
+    selectRelease: (String?) -> Unit = {}
 ) {
     LazyColumn(
         modifier = modifier,
@@ -134,9 +145,11 @@ fun DessertReleaseLinearLayout(
         ) { dessert ->
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primary
+                    containerColor = if (dessert == release) MaterialTheme.colorScheme.tertiary
+                    else MaterialTheme.colorScheme.primary
                 ),
-                shape = MaterialTheme.shapes.medium
+                shape = MaterialTheme.shapes.medium,
+                onClick = { selectRelease(dessert) }
             ) {
                 Text(
                     text = dessert,
@@ -150,10 +163,13 @@ fun DessertReleaseLinearLayout(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DessertReleaseGridLayout(
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(0.dp)
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    release: String? = null,
+    selectRelease: (String?) -> Unit = {}
 ) {
     LazyVerticalGrid(
         modifier = modifier,
@@ -168,10 +184,12 @@ fun DessertReleaseGridLayout(
         ) { dessert ->
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primary
+                    containerColor = if (dessert == release) MaterialTheme.colorScheme.tertiary
+                    else MaterialTheme.colorScheme.primary
                 ),
                 modifier = Modifier.height(110.dp),
-                shape = MaterialTheme.shapes.medium
+                shape = MaterialTheme.shapes.medium,
+                onClick = { selectRelease(dessert) }
             ) {
                 Text(
                     text = dessert,
@@ -210,8 +228,9 @@ fun DessertReleaseGridLayoutPreview() {
 fun DessertReleaseAppPreview() {
     DessertReleaseTheme {
         DessertReleaseScreen(
-            uiState = DessertReleaseUiState(),
-            selectLayout = {}
+            uiState = DessertReleaseUiState(release = "KitKat"),
+            selectLayout = {},
+            selectRelease = {}
         )
     }
 }

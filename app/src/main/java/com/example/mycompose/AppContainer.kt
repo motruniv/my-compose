@@ -7,6 +7,9 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.dessertrelease.data.UserPreferencesRepository
 import com.example.mycompose.dessertrelease.data.UserSettingsSerializer
+import com.example.mycompose.dessertrelease.data.UserChoice
+import com.example.mycompose.dessertrelease.data.UserChoiceRepository
+import com.example.mycompose.dessertrelease.data.UserChoiceSerializer
 import com.example.mycompose.dessertrelease.data.UserSettingsRepository
 
 private const val LAYOUT_PREFERENCE_NAME = "layout_preferences"
@@ -19,9 +22,15 @@ private val Context.userSettingsDataStore: DataStore<UserSettings> by dataStore(
     serializer = UserSettingsSerializer
 )
 
+private val Context.userChoiceDataStore: DataStore<UserChoice> by dataStore(
+    fileName = "user_choice.json",
+    serializer =  UserChoiceSerializer
+)
+
 interface AppContainer {
     val userPreferencesRepository: UserPreferencesRepository
     val userSettingsRepository: UserSettingsRepository
+    val userChoiceRepository: UserChoiceRepository
 }
 
 class AppDataContainer(private val context: Context) : AppContainer {
@@ -31,5 +40,9 @@ class AppDataContainer(private val context: Context) : AppContainer {
 
     override val userSettingsRepository: UserSettingsRepository by lazy {
         UserSettingsRepository(context.userSettingsDataStore)
+    }
+
+    override val userChoiceRepository: UserChoiceRepository by lazy {
+        UserChoiceRepository(context.userChoiceDataStore)
     }
 }
