@@ -5,6 +5,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.dataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.bluromatic.data.BluromaticRepository
+import com.example.bluromatic.data.WorkManagerBluromaticRepository
 import com.example.dessertrelease.data.UserPreferencesRepository
 import com.example.mycompose.dessertrelease.data.UserSettingsSerializer
 import com.example.mycompose.dessertrelease.data.UserChoice
@@ -31,6 +33,7 @@ interface AppContainer {
     val userPreferencesRepository: UserPreferencesRepository
     val userSettingsRepository: UserSettingsRepository
     val userChoiceRepository: UserChoiceRepository
+    val bluromaticRepository: BluromaticRepository
 }
 
 class AppDataContainer(private val context: Context) : AppContainer {
@@ -44,5 +47,9 @@ class AppDataContainer(private val context: Context) : AppContainer {
 
     override val userChoiceRepository: UserChoiceRepository by lazy {
         UserChoiceRepository(context.userChoiceDataStore)
+    }
+
+    override val bluromaticRepository by lazy {
+        WorkManagerBluromaticRepository(context)
     }
 }

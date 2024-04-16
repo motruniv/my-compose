@@ -80,9 +80,12 @@ dependencies {
     implementation "androidx.compose.material3:material3-window-size-class"
 
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:$lifecycle_version"
+    implementation "androidx.lifecycle:lifecycle-runtime-compose:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycle_version"
     implementation 'androidx.activity:activity-compose:1.8.2'
     implementation "androidx.navigation:navigation-compose:$nav_version"
+
+    implementation("androidx.work:work-runtime-ktx:2.9.0")
 
     implementation 'joda-time:joda-time:2.7'
 
