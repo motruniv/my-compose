@@ -26,6 +26,7 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.example.bluromatic.DELAY_TIME_MILLIS
 import com.example.bluromatic.KEY_IMAGE_URI
+import com.example.mycompose.LOG_TAG
 import com.example.mycompose.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -64,16 +65,18 @@ class SaveImageToFileWorker(ctx: Context, params: WorkerParameters) : CoroutineW
                 val bitmap = BitmapFactory.decodeStream(
                     resolver.openInputStream(Uri.parse(resourceUri))
                 )
+                /// insertImage() is deprecated: https://stackoverflow.com/a/66817176
                 val imageUrl = MediaStore.Images.Media.insertImage(
                     resolver, bitmap, title, dateFormatter.format(Date())
                 )
+                Log.i(LOG_TAG, "imageUrl = $imageUrl")
                 if (!imageUrl.isNullOrEmpty()) {
                     val output = workDataOf(KEY_IMAGE_URI to imageUrl)
 
                     Result.success(output)
                 } else {
                     Log.e(
-                        TAG,
+                        LOG_TAG,
                         applicationContext.resources.getString(
                             R.string.writing_to_mediaStore_failed
                         )
@@ -82,7 +85,7 @@ class SaveImageToFileWorker(ctx: Context, params: WorkerParameters) : CoroutineW
                 }
             } catch (exception: Exception) {
                 Log.e(
-                    TAG,
+                    LOG_TAG,
                     applicationContext.resources.getString(R.string.error_saving_image),
                     exception
                 )

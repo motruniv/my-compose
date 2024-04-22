@@ -33,6 +33,7 @@ import com.example.bluromatic.OUTPUT_PATH
 import com.example.mycompose.R
 import com.example.bluromatic.VERBOSE_NOTIFICATION_CHANNEL_DESCRIPTION
 import com.example.bluromatic.VERBOSE_NOTIFICATION_CHANNEL_NAME
+import com.example.mycompose.LOG_TAG
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
@@ -122,7 +123,7 @@ fun writeBitmapToFile(applicationContext: Context, bitmap: Bitmap): Uri {
             try {
                 it.close()
             } catch (e: IOException) {
-                Log.e(TAG, e.message.toString())
+                Log.e(LOG_TAG, e.message.toString())
             }
         }
     }

@@ -22,6 +22,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.bluromatic.DELAY_TIME_MILLIS
 import com.example.bluromatic.OUTPUT_PATH
+import com.example.mycompose.LOG_TAG
 import com.example.mycompose.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -64,7 +65,7 @@ class CleanupWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
                 Result.success()
             } catch (exception: Exception) {
                 Log.e(
-                    TAG,
+                    LOG_TAG,
                     applicationContext.resources.getString(R.string.error_cleaning_file),
                     exception
                 )

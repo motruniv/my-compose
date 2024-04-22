@@ -26,6 +26,7 @@ import androidx.work.workDataOf
 import com.example.bluromatic.DELAY_TIME_MILLIS
 import com.example.bluromatic.KEY_BLUR_LEVEL
 import com.example.bluromatic.KEY_IMAGE_URI
+import com.example.mycompose.LOG_TAG
 import com.example.mycompose.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -53,7 +54,7 @@ class BlurWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                 require(!resourceUri.isNullOrBlank()) {
                     val errorMessage =
                         applicationContext.resources.getString(R.string.invalid_input_uri)
-                    Log.e(TAG, errorMessage)
+                    Log.e(LOG_TAG, errorMessage)
                     errorMessage
                 }
                 val resolver = applicationContext.contentResolver
@@ -72,7 +73,7 @@ class BlurWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
                 Result.success(outputData)
             } catch (throwable: Throwable) {
                 Log.e(
-                    TAG,
+                    LOG_TAG,
                     applicationContext.resources.getString(R.string.error_applying_blur),
                     throwable
                 )
