@@ -8,6 +8,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.bluromatic.data.BluromaticRepository
 import com.example.bluromatic.data.WorkManagerBluromaticRepository
 import com.example.dessertrelease.data.UserPreferencesRepository
+import com.example.juicetracker.data.AppDatabase
+import com.example.juicetracker.data.JuiceRepository
+import com.example.juicetracker.data.RoomJuiceRepository
 import com.example.mycompose.dessertrelease.data.UserSettingsSerializer
 import com.example.mycompose.dessertrelease.data.UserChoice
 import com.example.mycompose.dessertrelease.data.UserChoiceRepository
@@ -34,6 +37,7 @@ interface AppContainer {
     val userSettingsRepository: UserSettingsRepository
     val userChoiceRepository: UserChoiceRepository
     val bluromaticRepository: BluromaticRepository
+    val juiceRepository: JuiceRepository
 }
 
 class AppDataContainer(private val context: Context) : AppContainer {
@@ -51,5 +55,9 @@ class AppDataContainer(private val context: Context) : AppContainer {
 
     override val bluromaticRepository by lazy {
         WorkManagerBluromaticRepository(context)
+    }
+
+    override val juiceRepository: JuiceRepository by lazy {
+        RoomJuiceRepository(AppDatabase.getDatabase(context).juiceDao())
     }
 }

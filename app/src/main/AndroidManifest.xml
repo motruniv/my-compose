@@ -19,8 +19,13 @@
         android:theme="@style/Theme.MyCompose"
         tools:targetApi="31">
 
+        <!--Current value is adMob test app ID-->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
+
         <activity
-            android:name="com.example.bluromatic.BlurActivity"
+            android:name="com.example.juicetracker.JuiceTrackerActivity"
             android:exported="true">
 
             <intent-filter>
@@ -28,6 +33,12 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+        </activity>
+
+        <activity
+            android:name="com.example.bluromatic.BlurActivity"
+            android:exported="true">
 
         </activity>
 

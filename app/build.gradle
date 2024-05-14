@@ -109,6 +109,9 @@ dependencies {
     implementation("androidx.datastore:datastore:$datastore_version")
     implementation("com.google.protobuf:protobuf-javalite:$protobuf_version")
 
+    // AdMob
+    implementation("com.google.android.gms:play-services-ads:22.2.0")
+
     testImplementation 'junit:junit:4.13.2'
     testImplementation "com.google.truth:truth:$truth_version"
     testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutines_version"
