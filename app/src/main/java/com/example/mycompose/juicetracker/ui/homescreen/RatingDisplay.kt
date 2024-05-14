@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.example.mycompose.R
 
 @Composable
-fun RatingDisplay(rating: Int, modifier: Modifier = Modifier) {
+fun RatingDisplay(rating: Int, maxRating: Int = 5, modifier: Modifier = Modifier) {
     val displayDescription = pluralStringResource(R.plurals.number_of_stars, count = rating)
     Row(
         // Content description is added here to support accessibility
@@ -36,11 +36,12 @@ fun RatingDisplay(rating: Int, modifier: Modifier = Modifier) {
             contentDescription = displayDescription
         }
     ) {
-        repeat(rating) {
+        repeat(maxRating) {
             // Star [contentDescription] is null as the image is for illustrative purpose
             Image(
                 modifier = Modifier.size(32.dp),
                 painter = painterResource(R.drawable.star),
+                alpha = if (it <= rating - 1) 1.0f else 0.3f,
                 contentDescription = null
             )
         }
