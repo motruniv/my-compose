@@ -1,5 +1,6 @@
 package com.example.mycompose
 
+import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import kotlin.random.Random
 import kotlin.time.ExperimentalTime
@@ -229,6 +230,16 @@ class LearningKotlinTest {
         print(frame("Welcome, Madrigal",5))
         println()
         print("Welcome, Madrigal".frameExt(5))
+    }
+
+    fun Person.fullName() = "$firstName $lastName"
+
+    @Test
+    fun person_fullName_returnsExpectedResult() {
+        val person = Person("Iv", "Motr")
+
+        assertThat(person.fullName()).isEqualTo("Iv Motr")
+        println("Person full name: ${person.fullName()}")
     }
 
     //endregion
