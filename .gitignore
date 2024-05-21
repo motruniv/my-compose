@@ -1,7 +1,7 @@
 *.iml
 .gradle
-# Ignore the entire idea folder. Is it necessary?
-.idea/
+# Ignore the entire idea folder with infinite depth. Is it necessary?
+.idea/**
 /local.properties
 /.idea/caches
 /.idea/libraries
