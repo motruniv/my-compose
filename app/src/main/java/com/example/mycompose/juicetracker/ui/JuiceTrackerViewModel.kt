@@ -22,6 +22,7 @@ import com.example.mycompose.LOG_TAG
 import com.example.juicetracker.data.Juice
 import com.example.juicetracker.data.JuiceColor
 import com.example.juicetracker.data.JuiceRepository
+import com.example.mycompose.R
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,6 +38,9 @@ class JuiceTrackerViewModel(private val juiceRepository: JuiceRepository) : View
     val currentJuiceStream: StateFlow<Juice> = _currentJuiceStream
     val juiceListStream: Flow<List<Juice>> = juiceRepository.juiceStream
 
+    private val _currentMessageIdStream: MutableStateFlow<Int?> = MutableStateFlow(null)
+    val currentMessageIdStream: StateFlow<Int?> = _currentMessageIdStream
+
     fun resetCurrentJuice() = _currentJuiceStream.update { emptyJuice }
     fun updateCurrentJuice(juice: Juice) = _currentJuiceStream.update {
         Log.i(LOG_TAG, "updateCurrentJuice: $juice")
@@ -49,6 +53,8 @@ class JuiceTrackerViewModel(private val juiceRepository: JuiceRepository) : View
         } else {
             juiceRepository.addJuice(_currentJuiceStream.value)
         }
+
+        _currentMessageIdStream.value = R.string.juice_was_updated
     }
 
     fun deleteJuice(juice: Juice) = viewModelScope.launch {

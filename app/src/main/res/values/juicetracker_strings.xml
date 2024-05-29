@@ -26,6 +26,7 @@
     <string name="add_juice">Add juice</string>
     <string name="bottom_sheet_headline">Types of juice</string>
     <string name="juice_color">%s juice</string>
+    <string name="juice_was_updated">Juice was updated</string>
 
     <plurals name="number_of_stars">
         <item quantity="one">%d star</item>

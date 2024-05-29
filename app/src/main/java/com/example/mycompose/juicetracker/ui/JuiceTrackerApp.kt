@@ -22,13 +22,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mycompose.LOG_TAG
@@ -55,6 +59,7 @@ fun JuiceTrackerApp(
 
     val scope = rememberCoroutineScope()
     val trackerState by juiceTrackerViewModel.juiceListStream.collectAsState(emptyList())
+    val currentMessageId = juiceTrackerViewModel.currentMessageIdStream.collectAsState()
 
     EntryBottomSheet(
         juiceTrackerViewModel = juiceTrackerViewModel,
@@ -72,9 +77,14 @@ fun JuiceTrackerApp(
             }
         }
     ) {
+        val snackbarHostState = remember { SnackbarHostState() }
+
         Scaffold(
             topBar = {
                 JuiceTrackerTopAppBar()
+            },
+            snackbarHost = {
+                SnackbarHost(snackbarHostState)
             },
             floatingActionButton = {
                 JuiceTrackerFAB(
@@ -105,6 +115,13 @@ fun JuiceTrackerApp(
                         }
                     },
                 )
+
+                val context = LocalContext.current
+                currentMessageId.value?.let { messageId ->
+                    scope.launch {
+                        snackbarHostState.showSnackbar(context.getString(messageId))
+                    }
+                }
             }
         }
     }
