@@ -44,4 +44,7 @@
     <string name="affirmation9">Things will unfold at precisely the right time.</string>
     <string name="affirmation10">I will be present in all the moments that this day brings.</string>
 
+    <!-- DotLottie Animation -->
+    <string name="dotlottie_animation_app_name">DotLottie Animation</string>
+
 </resources>
