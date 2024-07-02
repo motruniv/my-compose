@@ -111,6 +111,7 @@ dependencies {
     implementation("com.google.protobuf:protobuf-javalite:$protobuf_version")
 
     // Animation
+    // Dot Lottie Android: https://github.com/LottieFiles/dotlottie-android
     implementation("com.github.LottieFiles:dotlottie-android:0.3.0")
 
     // AdMob
