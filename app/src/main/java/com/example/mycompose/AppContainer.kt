@@ -16,6 +16,10 @@ import com.example.mycompose.dessertrelease.data.UserChoice
 import com.example.mycompose.dessertrelease.data.UserChoiceRepository
 import com.example.mycompose.dessertrelease.data.UserChoiceSerializer
 import com.example.mycompose.dessertrelease.data.UserSettingsRepository
+import com.example.mycompose.dotlottie.data.DotLottieDatabase
+import com.example.mycompose.dotlottie.data.DotLottieRemote
+import com.example.mycompose.dotlottie.data.LottieAnimationRepository
+import com.example.mycompose.dotlottie.data.LottieAnimationRepositoryImpl
 
 private const val LAYOUT_PREFERENCE_NAME = "layout_preferences"
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
@@ -29,7 +33,7 @@ private val Context.userSettingsDataStore: DataStore<UserSettings> by dataStore(
 
 private val Context.userChoiceDataStore: DataStore<UserChoice> by dataStore(
     fileName = "user_choice.json",
-    serializer =  UserChoiceSerializer
+    serializer = UserChoiceSerializer
 )
 
 interface AppContainer {
@@ -38,6 +42,7 @@ interface AppContainer {
     val userChoiceRepository: UserChoiceRepository
     val bluromaticRepository: BluromaticRepository
     val juiceRepository: JuiceRepository
+    val lottieAnimationRepository: LottieAnimationRepository
 }
 
 class AppDataContainer(private val context: Context) : AppContainer {
@@ -59,5 +64,12 @@ class AppDataContainer(private val context: Context) : AppContainer {
 
     override val juiceRepository: JuiceRepository by lazy {
         RoomJuiceRepository(AppDatabase.getDatabase(context).juiceDao())
+    }
+
+    override val lottieAnimationRepository: LottieAnimationRepository by lazy {
+        LottieAnimationRepositoryImpl(
+            DotLottieDatabase.getDatabase(context).lottieAnimationDao(),
+            DotLottieRemote.lottieAnimationRao()
+        )
     }
 }

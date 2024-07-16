@@ -35,7 +35,6 @@ import com.lottiefiles.dotlottie.core.util.DotLottieSource
 fun HomeScreen(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
-//    viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     Scaffold(
         topBar = { DotLottieTopAppBar() },

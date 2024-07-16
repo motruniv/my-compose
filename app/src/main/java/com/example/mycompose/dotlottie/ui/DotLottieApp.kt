@@ -8,21 +8,17 @@ import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mycompose.dotlottie.ui.home.AnimationBottomSheet
 import com.example.mycompose.dotlottie.ui.home.HomeScreen
-import com.example.mycompose.dotlottie.ui.home.HomeViewModel
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DotLottieApp(
-    viewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory)
-) {
+fun DotLottieApp() {
     val bottomSheetScaffoldState = rememberBottomSheetScaffoldState(
         bottomSheetState = rememberStandardBottomSheetState(
             initialValue = SheetValue.Hidden,
-            skipHiddenState = false,
+            skipHiddenState = false
         )
     )
 
@@ -33,7 +29,7 @@ fun DotLottieApp(
             modifier = Modifier.fillMaxSize(),
             onClick = {
                 scope.launch {
-                    if (bottomSheetScaffoldState.bottomSheetState.targetValue == SheetValue.Hidden) {
+                    if (bottomSheetScaffoldState.bottomSheetState.targetValue != SheetValue.Expanded) {
                         bottomSheetScaffoldState.bottomSheetState.expand()
                     } else {
                         bottomSheetScaffoldState.bottomSheetState.hide()
