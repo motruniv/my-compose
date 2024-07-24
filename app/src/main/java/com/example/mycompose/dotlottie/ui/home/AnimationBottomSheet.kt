@@ -1,5 +1,6 @@
 package com.example.mycompose.dotlottie.ui.home
 
+import android.annotation.SuppressLint
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -109,6 +110,7 @@ private fun SheetForm(
     }
 }
 
+@SuppressLint("UnrememberedMutableState")
 @Composable
 private fun AnimationWithControls(
     animation: LottieAnimation,
@@ -123,7 +125,10 @@ private fun AnimationWithControls(
         verticalArrangement = Arrangement.Top
     ) {
         LottieAnimationView(animation, dotLottieController)
-        var playing by remember { mutableStateOf(animation.playing) }
+
+        // Do not use the remember() function, because the initial value for the "playing" variable
+        // is obtained from the DB, which should always contain the current value.
+        var playing by mutableStateOf(animation.playing)
 
         Button(onClick = {
             playing = !playing
