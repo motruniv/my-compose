@@ -19,9 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -128,7 +126,9 @@ private fun AnimationWithControls(
 
         // Do not use the remember() function, because the initial value for the "playing" variable
         // is obtained from the DB, which should always contain the current value.
-        var playing by mutableStateOf(animation.playing)
+        // Also, we don't need to use the mutableStateOf() function, because the corresponding data
+        // from the DB is obtained using the collectAsState() function.
+        var playing = animation.playing
 
         Button(onClick = {
             playing = !playing
