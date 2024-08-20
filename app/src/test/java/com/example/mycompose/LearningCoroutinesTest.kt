@@ -149,6 +149,9 @@ class LearningCoroutinesTest {
                 temp
             }
 
+        println("Do some work while a value is generated")
+        delay(2000L)
+        println("Some work is done")
         val genValue = deferred.await()
         println("Final result: ${genValue * genValue}")
     }
@@ -593,6 +596,14 @@ class LearningCoroutinesTest {
         threadLocal.set("main_new")
         println("Finish-main_new, current thread: ${Thread.currentThread()}, thread local value: '${threadLocal.get()}'")
         assertThat(threadLocal.get()).isEqualTo("main_new")
+    }
+
+    @OptIn(ExperimentalStdlibApi::class)
+    @Test
+    fun logCurrentDispatcher() = runTest {
+        val dispatcher = coroutineContext[CoroutineDispatcher]!!
+        println("dispatcher = $dispatcher")
+        println("currentThread = ${Thread.currentThread().name}")
     }
 
     //endregion
@@ -1159,6 +1170,119 @@ class LearningCoroutinesTest {
 
     //endregion
 
+    //region Catch exception
+
+    private val coroutineExceptionHandler = CoroutineExceptionHandler { _, exception ->
+        println("CoroutineExceptionHandler got $exception")
+    }
+
+    @Test
+    fun testCatchException() = runTest { /// Ends with success. Catches an exception.
+        try {
+            throw AssertionError("Test error")
+        } catch (ex: AssertionError) {
+            println("Caught exception: $ex")
+        }
+    }
+
+    @Test
+    fun testCatchExceptionInLaunch() = runTest { /// Ends with failure. Does not catch an exception.
+        try {
+            launch {
+                throw AssertionError("Launch error")
+            }
+        } catch (ex: AssertionError) {
+            println("Caught exception: $ex")
+        }
+    }
+
+    @Test
+    fun testCatchExceptionInScopedLaunch() = runTest { /// Ends with success. Catches an exception.
+        try {
+            coroutineScope {
+                launch {
+                    throw AssertionError("Scoped Launch error")
+                }
+            }
+        } catch (ex: AssertionError) {
+            println("Caught exception: $ex")
+        }
+    }
+
+    @Test
+    fun testCatchExceptionInSupervisorScopedLaunch() = runTest { /// Ends with success. Catches an exception, but in CoroutineExceptionHandler.
+        try {
+            supervisorScope {
+                launch(coroutineExceptionHandler) {
+                    throw AssertionError("Supervisor Scoped Launch error")
+                }
+            }
+        } catch (ex: AssertionError) {
+            println("Caught exception: $ex")
+        }
+    }
+
+    @Test
+    fun testCatchExceptionInScopedLaunch_Alt() = runTest { /// Ends with success. Catches an exception, but in CoroutineExceptionHandler.
+        try {
+            CoroutineScope(Job() + coroutineExceptionHandler).launch {
+                throw AssertionError("Alt Scoped Launch error")
+            }
+        } catch (ex: AssertionError) {
+            println("Caught exception: $ex")
+        }
+    }
+
+    @Test
+    fun testCatchExceptionInAsync() = runTest { /// Ends with failure. Catches an exception.
+        try {
+            async {
+                throw AssertionError("Async error")
+            }.await()
+        } catch (ex: AssertionError) {
+            println("Caught exception: $ex")
+        }
+    }
+
+    @Test
+    fun testCatchExceptionInScopedAsync() = runTest { /// Ends with success. Catches an exception.
+        try {
+            coroutineScope {
+                async {
+                    throw AssertionError("Scoped Async error")
+                }.await()
+            }
+        } catch (ex: AssertionError) {
+            println("Caught exception: $ex")
+        }
+    }
+
+    @Test
+    fun testCatchExceptionInSupervisorScopedAsync() = runTest { /// Ends with success. Catches an exception, but NOT in CoroutineExceptionHandler.
+        try {
+            supervisorScope {
+                async(coroutineExceptionHandler) {
+                    throw AssertionError("Supervisor Scoped Async error")
+                }.await()
+            }
+        } catch (ex: AssertionError) {
+            println("Caught exception: $ex")
+        }
+    }
+
+    @Test
+    fun testCatchExceptionInScopedAsync_Alt() = runTest { /// Ends with success. Catches an exception, but NOT in CoroutineExceptionHandler.
+        try {
+            CoroutineScope(Job() + coroutineExceptionHandler).async {
+                throw AssertionError("Alt Scoped Async error")
+            }.await()
+        } catch (ex: AssertionError) {
+            println("Caught exception: $ex")
+        }
+    }
+
+    //endregion
+
     //region Shared mutable state and concurrency
 
     suspend fun massiveRun(action: suspend () -> Unit) {
@@ -1232,6 +1356,17 @@ class LearningCoroutinesTest {
                 mutex.withLock {
                     counter++
                 }
+            }
+        }
+
+        println("Counter = $counter")
+    }
+
+    @Test
+    fun testNoConcurrencyInSingleThreadContext() = runBlocking {
+        withContext(counterContext) {
+            massiveRun {
+                counter++
             }
         }
 
