@@ -15,6 +15,7 @@
  */
 package com.example.mycompose.cupcake
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -210,6 +211,7 @@ private fun shareOrder(context: Context, subject: String, summary: String) {
     )
 }
 
+@SuppressLint("RestrictedApi")
 private fun logBackStack(navController: NavHostController) {
     val backStackSize = navController.currentBackStack.value.size
     val currentDestination = navController.currentBackStackEntry?.destination
