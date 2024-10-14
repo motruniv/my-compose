@@ -4,5 +4,6 @@ class DummyClass2 {
 
     var field1: String? = null
     var field2: String? = null
+    var field3: String? = null
 
 }
