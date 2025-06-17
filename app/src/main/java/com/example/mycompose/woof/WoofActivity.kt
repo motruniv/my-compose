@@ -16,6 +16,7 @@
 
 package com.example.mycompose.woof
 
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -312,6 +313,19 @@ fun WoofPreview() {
 @Composable
 fun WoofDarkThemePreview() {
     WoofTheme(darkTheme = true) {
+        WoofApp()
+    }
+}
+
+@Preview(name = "Light Mode")
+@Preview(
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true,
+    name = "Dark Mode"
+)
+@Composable
+fun WoofLightAndDarkThemePreview() {
+    WoofTheme {
         WoofApp()
     }
 }
