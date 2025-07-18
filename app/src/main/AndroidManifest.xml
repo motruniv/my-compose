@@ -24,7 +24,7 @@
             android:value="ca-app-pub-3940256099942544~3347511713" />
 
         <activity
-            android:name="com.example.mycompose.dotlottie.DotLottieActivity"
+            android:name="com.example.mycompose.auto_advance_pager.AutoAdvancePagerActivity"
             android:exported="true">
 
             <intent-filter>
@@ -32,6 +32,12 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+        </activity>
+
+        <activity
+            android:name="com.example.mycompose.dotlottie.DotLottieActivity"
+            android:exported="true">
 
         </activity>
 
