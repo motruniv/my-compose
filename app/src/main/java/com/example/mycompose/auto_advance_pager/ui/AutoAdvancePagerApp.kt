@@ -31,6 +31,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.mycompose.common.core.Holder
+import com.example.mycompose.common.core.getValue
+import com.example.mycompose.common.core.setValue
 import kotlinx.coroutines.delay
 
 @Composable
@@ -51,13 +53,13 @@ fun AutoAdvancePager(pageItems: List<Color>, modifier: Modifier = Modifier) {
 
         // Stop auto-advancing when pager is dragged or one of the pages is pressed,
         // and don't resume auto-advancing after that
-        val autoAdvance = remember { Holder(true) }
+        var autoAdvance by remember { Holder(true) }
 
-        if (autoAdvance.value && (pagerIsDragged || pageIsPressed)) {
-            autoAdvance.value = false
+        if (autoAdvance && (pagerIsDragged || pageIsPressed)) {
+            autoAdvance = false
         }
 
-        if (autoAdvance.value) {
+        if (autoAdvance) {
             LaunchedEffect(pagerState, pageInteractionSource) {
                 while (true) {
                     delay(2000)
