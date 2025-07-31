@@ -46,6 +46,7 @@
 
     <!-- DotLottie Animation -->
     <string name="dotlottie_animation_app_name">DotLottie Animation</string>
+    <string name="top_image_tooltip">Click on this image to open the bottom sheet</string>
     <string name="test_animations">Test animations</string>
     <string name="stop">Stop</string>
 

@@ -11,9 +11,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.Scaffold
 import androidx.compose.material.ripple.rememberRipple
+import androidx.compose.material3.CaretProperties
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -25,6 +30,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.dotlottie.dlplayer.Mode
 import com.example.mycompose.R
 import com.example.mycompose.ui.theme.MyComposeTheme
@@ -83,13 +89,25 @@ private fun TopImageWithBgAnimation(modifier: Modifier = Modifier) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TopImage(modifier: Modifier = Modifier) {
-    Image(
-        modifier = modifier.padding(dimensionResource(R.dimen.padding_small)),
-        painter = painterResource(R.drawable.cupcake),
-        contentDescription = null
-    )
+    TooltipBox(
+        modifier = modifier,
+        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        tooltip = {
+            PlainTooltip(caretProperties = CaretProperties(16.dp, 16.dp)) {
+                Text(stringResource(R.string.top_image_tooltip))
+            }
+        },
+        state = rememberTooltipState(isPersistent = true)
+    ) {
+        Image(
+            modifier = modifier.padding(dimensionResource(R.dimen.padding_small)),
+            painter = painterResource(R.drawable.cupcake),
+            contentDescription = null
+        )
+    }
 }
 
 @Composable
