@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="component_research_app_name">Component Research</string>
+    <string name="view_page">View</string>
+    <string name="edit_page">Edit</string>
+    <string name="new_page">New</string>
 </resources>
