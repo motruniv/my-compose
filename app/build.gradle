@@ -5,15 +5,16 @@ plugins {
     id 'kotlin-kapt'
     id "com.google.protobuf" version '0.9.0'
     id 'org.jetbrains.dokka'
+    id "org.jetbrains.kotlin.plugin.compose" version "$kotlin_version"
 }
 
 android {
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId "com.example.mycompose"
         minSdk 24
-        targetSdk 34
+        targetSdk 35
         versionCode 1
         versionName "1.0"
 
@@ -78,7 +79,7 @@ dependencies {
     implementation "androidx.compose.material:material"
     implementation "androidx.compose.material:material-icons-extended"
     implementation "androidx.compose.ui:ui-tooling-preview"
-    implementation "androidx.compose.material3:material3"
+    implementation "androidx.compose.material3:material3:$compose_material3_version"
     implementation "androidx.compose.material3:material3-window-size-class"
     implementation 'androidx.compose.material3:material3-android'
 
