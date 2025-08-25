@@ -35,6 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mycompose.LOG_TAG
+import com.example.mycompose.component_research.data.DataSource
 import com.example.mycompose.component_research.ui.theme.ComponentResearchTheme
 
 @Composable
@@ -126,7 +127,7 @@ fun TextShowcase() {
                 }
             )
 
-            val gradientColors = listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta)
+            val gradientColors = DataSource.rainbowColors
             val gradientBrush = Brush.linearGradient(colors = gradientColors)
             val gradientText = "Gradient text for rainbow simulation \uD83D\uDE09"
 

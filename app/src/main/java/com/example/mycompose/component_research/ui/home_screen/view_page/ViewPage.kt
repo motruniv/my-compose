@@ -47,7 +47,10 @@ fun ViewPage(
 ) {
     Column(
         modifier
-            .padding(top = contentPadding.calculateTopPadding())
+            .padding(
+                top = contentPadding.calculateTopPadding(),
+                bottom = contentPadding.calculateBottomPadding()
+            )
             .padding(horizontal = dimensionResource(R.dimen.padding_small))
             .verticalScroll(rememberScrollState())
     ) {
@@ -108,8 +111,6 @@ fun ViewPage(
         OutlinedCardWithPadding(containerColor = Color.Transparent) {
             ShapeShowcase()
         }
-
-        ColumnSpacer(contentPadding.calculateBottomPadding())
     }
 }
 
