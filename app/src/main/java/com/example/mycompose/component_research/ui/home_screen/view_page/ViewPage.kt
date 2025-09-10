@@ -109,6 +109,12 @@ fun ViewPage(
         ColumnSpacer()
 
         OutlinedCardWithPadding(containerColor = Color.Transparent) {
+            DownloadableFontShowcase()
+        }
+
+        ColumnSpacer()
+
+        OutlinedCardWithPadding(containerColor = Color.Transparent) {
             ShapeShowcase()
         }
     }
