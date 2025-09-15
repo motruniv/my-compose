@@ -1,5 +1,6 @@
 package com.example.mycompose.component_research.ui.home_screen.edit_page
 
+import android.util.Log
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.LocalAutofillHighlightColor
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -31,6 +33,7 @@ import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,8 +42,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalAutofillManager
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -52,8 +59,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mycompose.LOG_TAG
 import com.example.mycompose.component_research.data.DataSource
 import com.example.mycompose.component_research.ui.home_screen.ColumnSpacer
+import com.example.mycompose.component_research.ui.home_screen.OutlinedCardWithPadding
 import com.example.mycompose.component_research.ui.home_screen.RowSpacer
 import com.example.mycompose.component_research.ui.theme.ComponentResearchTheme
 
@@ -70,7 +79,13 @@ fun TextFieldShowcase() {
         ColumnSpacer()
         ValidatingInputTextField2()
         ColumnSpacer()
-        PasswordTextField()
+
+        OutlinedCardWithPadding(containerColor = Color.Transparent) {
+            UsernameTextField()
+            ColumnSpacer()
+            PasswordTextField()
+        }
+
         ColumnSpacer()
         PasswordTextField2()
         ColumnSpacer()
@@ -191,7 +206,8 @@ private fun ValidatingInputTextField2() {
     ValidatingInputTextField2(
         email = emailViewModel.email,
         updateState = { input -> emailViewModel.updateEmail(input) },
-        validatorHasErrors = emailViewModel.emailHasErrors
+        validatorHasErrors = emailViewModel.emailHasErrors,
+        autofillHighlightColor = Color(0x4dff0000)
     )
 }
 
@@ -199,20 +215,43 @@ private fun ValidatingInputTextField2() {
 fun ValidatingInputTextField2(
     email: String,
     updateState: (String) -> Unit,
-    validatorHasErrors: Boolean
+    validatorHasErrors: Boolean,
+    autofillHighlightColor: Color = Color(0x4dffeb3b)
 ) {
-    OutlinedTextField(
-        state = rememberTextFieldState(email),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-        inputTransformation = { updateState(asCharSequence().toString()) },
-        label = { Text("Email") },
-        isError = validatorHasErrors,
-        supportingText = {
-            if (validatorHasErrors) {
-                Text("Incorrect email format.")
-            }
-        }
-    )
+
+    CompositionLocalProvider(LocalAutofillHighlightColor provides autofillHighlightColor) {
+        OutlinedTextField(
+            state = rememberTextFieldState(email),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            inputTransformation = { updateState(asCharSequence().toString()) },
+            label = { Text("Email") },
+            isError = validatorHasErrors,
+            supportingText = {
+                if (validatorHasErrors) {
+                    Text("Incorrect email format.")
+                }
+            },
+            modifier = Modifier.semantics { contentType = ContentType.EmailAddress }
+        )
+    }
+}
+
+@Composable
+private fun UsernameTextField() {
+    val autofillManager = LocalAutofillManager.current
+    Log.i(LOG_TAG, "autofillManager = $autofillManager")
+
+    Row {
+        TextField(
+            state = rememberTextFieldState(),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            label = { Text("Username") },
+            modifier = Modifier.semantics { contentType = ContentType.Username },
+        )
+
+        RowSpacer()
+        Button(onClick = { autofillManager?.commit() }) { Text("Save") }
+    }
 }
 
 @Composable
@@ -229,7 +268,8 @@ private fun PasswordTextField() {
                 contentDescription = "Toggle password visibility",
                 modifier = Modifier.clickable { showPassword = !showPassword }
             )
-        }
+        },
+        modifier = Modifier.semantics { contentType = ContentType.Password },
     )
 }
 
@@ -245,7 +285,8 @@ fun PasswordTextField2() {
         modifier = Modifier
             .fillMaxWidth()
             .border(1.dp, Color.LightGray, RoundedCornerShape(6.dp))
-            .padding(6.dp),
+            .padding(6.dp)
+            .semantics { contentType = ContentType.PhoneNumber }, // Set the wrong ContentType to avoid autofilling with the password.
         decorator = { innerTextField ->
             Box(modifier = Modifier.fillMaxWidth()) {
                 Box(
