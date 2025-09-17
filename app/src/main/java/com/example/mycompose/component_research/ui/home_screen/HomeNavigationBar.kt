@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.QuestionMark
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Icon
@@ -50,6 +51,6 @@ enum class HomeNavDestination(
 ) {
     View(R.string.view_page, Icons.Default.Visibility),
     Edit(R.string.edit_page, Icons.Default.Edit),
-    New1(R.string.new_page, Icons.Default.QuestionMark),
+    New1(R.string.image_page, Icons.Default.Image),
     New2(R.string.new_page, Icons.Default.QuestionMark),
 }

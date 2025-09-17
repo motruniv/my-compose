@@ -16,15 +16,28 @@
 package com.example.mycompose
 
 import android.app.Application
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import coil.decode.SvgDecoder
 
 /*
  * Custom app entry point for manual dependency injection
  */
-class MyComposeApplication: Application() {
+class MyComposeApplication : Application(), ImageLoaderFactory {
     lateinit var container: AppContainer
 
     override fun onCreate() {
         super.onCreate()
         container = AppDataContainer(this)
+    }
+
+    override fun newImageLoader(): ImageLoader {
+        return ImageLoader.Builder(this)
+            .components {
+                if (ALLOW_SVG_LOADING) {
+                    add(SvgDecoder.Factory())
+                }
+            }
+            .build()
     }
 }

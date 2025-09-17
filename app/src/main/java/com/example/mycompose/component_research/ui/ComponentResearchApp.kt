@@ -16,6 +16,7 @@ import com.example.mycompose.component_research.ui.home_screen.ComponentResearch
 import com.example.mycompose.component_research.ui.home_screen.HomeNavigationBar
 import com.example.mycompose.component_research.ui.home_screen.NewPageStub
 import com.example.mycompose.component_research.ui.home_screen.edit_page.EditPage
+import com.example.mycompose.component_research.ui.home_screen.image_page.ImagePage
 import com.example.mycompose.component_research.ui.home_screen.view_page.ViewPage
 import com.example.mycompose.component_research.ui.theme.ComponentResearchTheme
 import kotlinx.coroutines.launch
@@ -44,8 +45,8 @@ fun ComponentResearchApp(modifier: Modifier = Modifier) {
 
             when (page) {
                 1 -> EditPage(modifier, contentPadding)
-                2 -> NewPageStub(modifier, contentPadding,"New page 1")
-                3 -> NewPageStub(modifier, contentPadding,"New page 2")
+                2 -> ImagePage(modifier, contentPadding)
+                3 -> NewPageStub(modifier, contentPadding,"New page")
                 else -> ViewPage(modifier, contentPadding, scope, snackbarHostState)
             }
         }

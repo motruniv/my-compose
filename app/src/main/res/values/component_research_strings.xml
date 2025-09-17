@@ -3,5 +3,6 @@
     <string name="component_research_app_name">Component Research</string>
     <string name="view_page">View</string>
     <string name="edit_page">Edit</string>
+    <string name="image_page">Image</string>
     <string name="new_page">New</string>
 </resources>
