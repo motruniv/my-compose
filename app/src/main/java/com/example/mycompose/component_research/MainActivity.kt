@@ -27,13 +27,15 @@ class MainActivity : ComponentActivity() {
 @Preview(
     name = "Light Mode",
     showBackground = true,
-    showSystemUi = true
+    showSystemUi = true,
+    apiLevel = 34
 )
 @Preview(
     name = "Dark Mode",
     showBackground = true,
     showSystemUi = true,
-    uiMode = Configuration.UI_MODE_NIGHT_YES
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    apiLevel = 34
 )
 @Composable
 fun MainActivityPreview() {

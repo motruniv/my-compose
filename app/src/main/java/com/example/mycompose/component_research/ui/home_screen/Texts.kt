@@ -191,7 +191,7 @@ private fun HtmlText(
     )
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, apiLevel = 34)
 @Composable
 fun TextShowcasePreview() {
     ComponentResearchTheme {

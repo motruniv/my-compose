@@ -52,7 +52,7 @@ fun ComponentResearchApp(modifier: Modifier = Modifier) {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, apiLevel = 34)
 @Composable
 fun ComponentResearchAppPreview() {
     ComponentResearchTheme {

@@ -143,7 +143,7 @@ fun CardContent(onActionButtonClick: () -> Unit = {}) {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, apiLevel = 34)
 @Composable
 fun ViewPagePreview() {
     ComponentResearchTheme {

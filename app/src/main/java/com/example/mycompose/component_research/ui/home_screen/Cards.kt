@@ -48,7 +48,7 @@ fun OutlinedCardWithPadding(
     }
 }
 
-@Preview
+@Preview(apiLevel = 34)
 @Composable
 fun CardWithPaddingPreview() {
     ComponentResearchTheme {
@@ -58,7 +58,7 @@ fun CardWithPaddingPreview() {
     }
 }
 
-@Preview
+@Preview(apiLevel = 34)
 @Composable
 fun OutlinedCardWithPaddingPreview() {
     ComponentResearchTheme {

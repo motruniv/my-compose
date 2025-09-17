@@ -48,7 +48,7 @@ private fun AddButton(shape: Shape) {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, apiLevel = 34)
 @Composable
 fun ShapeShowcasePreview() {
     ComponentResearchTheme {

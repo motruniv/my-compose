@@ -133,7 +133,7 @@ fun SingleChoiceSegmentedButton(modifier: Modifier = Modifier) {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, apiLevel = 34)
 @Composable
 fun ButtonShowcasePreview() {
     ComponentResearchTheme {
