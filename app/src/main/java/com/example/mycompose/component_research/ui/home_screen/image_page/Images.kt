@@ -1,5 +1,6 @@
 package com.example.mycompose.component_research.ui.home_screen.image_page
 
+import android.annotation.SuppressLint
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
-import coil.compose.LocalImageLoader
 import coil.compose.rememberAsyncImagePainter
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
@@ -32,6 +31,8 @@ import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
 import com.example.mycompose.LOG_TAG
 import com.example.mycompose.R
+import com.example.mycompose.common.network.DelayingInterceptor
+import com.example.mycompose.component_research.ui.common.DisplayComposableWithDelay
 import com.example.mycompose.component_research.ui.home_screen.ColumnSpacer
 import com.example.mycompose.component_research.ui.home_screen.OutlinedCardWithPadding
 import com.example.mycompose.component_research.ui.theme.ComponentResearchTheme
@@ -41,7 +42,7 @@ fun ImageShowcase() {
     Column {
         LoadImageFromDisk()
         ColumnSpacer()
-        LoadImageUsingGlide()
+        DisplayComposableWithDelay { LoadImageUsingGlide() }
         ColumnSpacer()
         LoadImageUsingCoil()
         ColumnSpacer()
@@ -138,31 +139,42 @@ fun LoadSvgImageUsingCoil_CustomImageRequest() {
             .decoderFactory(SvgDecoder.Factory())
             .build(),
         contentDescription = "Translated description of what the image contains",
+        placeholder = painterResource(R.drawable.loading_img),
+        error = painterResource(R.drawable.ic_broken_image),
+        contentScale = ContentScale.FillWidth,
         modifier = Modifier.fillMaxWidth()
     )
 }
 
+@SuppressLint("SuspiciousIndentation")
 @Suppress("DEPRECATION")
 @Composable
 fun LoadSvgImageUsingCoil_CustomImageLoader() {
+    val loadingDelay: Long = 5000
     val customImageLoader = ImageLoader.Builder(LocalContext.current)
         .components {
             add(SvgDecoder.Factory())
+            add(DelayingInterceptor(loadingDelay)) // Recommended approach to delay image loading
+//            add(DelayingFetcher.Factory(loadingDelay))
         }
         .build()
 
     val imageUrl = "https://www.svgrepo.com/show/513287/clock.svg"
 
-    CompositionLocalProvider(LocalImageLoader provides customImageLoader) {
+//    CompositionLocalProvider(LocalImageLoader provides customImageLoader) {
         AsyncImage(
             model = imageUrl,
             contentDescription = null,
+            imageLoader = customImageLoader,
+            placeholder = painterResource(R.drawable.loading_img),
+            error = painterResource(R.drawable.ic_broken_image),
+            contentScale = ContentScale.FillWidth,
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Color.White)
                 .padding(horizontal = 64.dp, vertical = 8.dp)
         )
-    }
+//    }
 }
 
 @Composable

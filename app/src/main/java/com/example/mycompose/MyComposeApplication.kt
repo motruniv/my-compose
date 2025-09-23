@@ -19,6 +19,7 @@ import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.SvgDecoder
+import com.example.mycompose.common.network.DelayingInterceptor
 
 /*
  * Custom app entry point for manual dependency injection
@@ -31,12 +32,12 @@ class MyComposeApplication : Application(), ImageLoaderFactory {
         container = AppDataContainer(this)
     }
 
+    @Suppress("KotlinConstantConditions")
     override fun newImageLoader(): ImageLoader {
         return ImageLoader.Builder(this)
             .components {
-                if (ALLOW_SVG_LOADING) {
-                    add(SvgDecoder.Factory())
-                }
+                if (ALLOW_SVG_LOADING) add(SvgDecoder.Factory())
+                if (IMAGE_LOADING_DELAY > 0) add(DelayingInterceptor(IMAGE_LOADING_DELAY))
             }
             .build()
     }

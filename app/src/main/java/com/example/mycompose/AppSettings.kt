@@ -1,4 +1,5 @@
 package com.example.mycompose
 
-const val LOG_TAG = "MY_COMPOSE"
-const val ALLOW_SVG_LOADING = true
+const val LOG_TAG: String = "MY_COMPOSE"
+const val ALLOW_SVG_LOADING: Boolean = true
+const val IMAGE_LOADING_DELAY: Long = 0 // 1000

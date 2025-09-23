@@ -22,6 +22,7 @@
 
     <dimen name="progress_indicator_height">16dp</dimen>
     <dimen name="progress_indicator_corner_radius">4dp</dimen>
+    <dimen name="circular_progress_indicator_size">48dp</dimen>
 
     <dimen name="fab_margin">16dp</dimen>
 
