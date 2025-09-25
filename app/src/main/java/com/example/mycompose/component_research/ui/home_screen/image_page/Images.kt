@@ -2,21 +2,41 @@ package com.example.mycompose.component_research.ui.home_screen.image_page
 
 import android.annotation.SuppressLint
 import android.util.Log
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -32,7 +52,10 @@ import com.bumptech.glide.integration.compose.GlideImage
 import com.example.mycompose.LOG_TAG
 import com.example.mycompose.R
 import com.example.mycompose.common.network.DelayingInterceptor
+import com.example.mycompose.component_research.data.DataSource
 import com.example.mycompose.component_research.ui.common.DisplayComposableWithDelay
+import com.example.mycompose.component_research.ui.common.SquashedOval
+import com.example.mycompose.component_research.ui.common.createColorMatrix
 import com.example.mycompose.component_research.ui.home_screen.ColumnSpacer
 import com.example.mycompose.component_research.ui.home_screen.OutlinedCardWithPadding
 import com.example.mycompose.component_research.ui.theme.ComponentResearchTheme
@@ -48,12 +71,7 @@ fun ImageShowcase() {
         ColumnSpacer()
 
         OutlinedCardWithPadding(containerColor = Color.Transparent) {
-            Text(
-                text = "SVG images",
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-
+            CardHeader("SVG images")
             LoadSvgImageUsingCoil()
             ColumnSpacer()
             LoadSvgImageUsingCoil_CustomImageRequest()
@@ -62,7 +80,23 @@ fun ImageShowcase() {
             ColumnSpacer()
             LoadSvgImageUsingCoil_AsyncImagePainter()
         }
+
+        ColumnSpacer()
+        OutlinedCardWithPadding(containerColor = Color.Transparent) {
+            CardHeader("Customization")
+            CustomizeImages()
+        }
     }
+}
+
+@Composable
+fun CardHeader(headerText: String) {
+    Text(
+        text = headerText,
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 @Composable
@@ -209,6 +243,107 @@ fun LoadSvgImageUsingCoil_AsyncImagePainter() {
         }
     }
 }
+
+@Composable
+fun CustomizeImages() {
+    FlowRow(modifier = Modifier.fillMaxWidth()) {
+        CustomImage(drawableId = DataSource.dogImages[0])
+
+        CustomImage(
+            drawableId = DataSource.dogImages[0],
+            modifier = Modifier
+                .blur(
+                    radiusX = 2.dp,
+                    radiusY = 2.dp,
+                    edgeTreatment = BlurredEdgeTreatment(RoundedCornerShape(8.dp))
+//                    edgeTreatment = BlurredEdgeTreatment.Unbounded
+                )
+        )
+
+        CustomImage(
+            drawableId = DataSource.dogImages[0],
+            colorFilter = ColorFilter.tint(Color.Green, blendMode = BlendMode.Darken)
+        )
+
+        CustomImage(
+            drawableId = DataSource.dogImages[0],
+            colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+        )
+
+        var contrast = 3f // 0f..10f (1 should be default)
+        var brightness = -180f // -255f..255f (0 should be default)
+        var colorMatrix = createColorMatrix(contrast, brightness)
+        CustomImage(
+            drawableId = DataSource.dogImages[0],
+            colorFilter = ColorFilter.colorMatrix(ColorMatrix(colorMatrix))
+        )
+
+        contrast = -1f
+        brightness = 255f
+        colorMatrix = createColorMatrix(contrast, brightness)
+        CustomImage(
+            drawableId = DataSource.dogImages[0],
+            colorFilter = ColorFilter.colorMatrix(ColorMatrix(colorMatrix))
+        )
+
+        val partyImage = ImageBitmap.imageResource(id = R.drawable.androidparty)
+        val dogImage = ImageBitmap.imageResource(id = DataSource.dogImages[0])
+        val customPainter = remember { OverlayImagePainter(dogImage, partyImage) }
+        CustomImage(painter = customPainter)
+        CustomImage(drawableId = R.drawable.androidparty)
+
+        val borderWidth = 4.dp
+        val ovalShape = SquashedOval(heightFraction = 0.8f)
+        CustomImage(
+            drawableId = DataSource.dogImages[1],
+            modifier = Modifier
+                .border(BorderStroke(borderWidth, Color.Yellow), ovalShape)
+                .clip(ovalShape)
+        )
+
+        val rainbowColorsBrush = remember { Brush.sweepGradient(DataSource.rainbowColors) }
+        CustomImage(
+            drawableId = DataSource.dogImages[2],
+            modifier = Modifier
+                .border(BorderStroke(borderWidth, rainbowColorsBrush), CircleShape)
+                .padding(borderWidth)
+                .clip(CircleShape)
+        )
+
+        CustomImage(drawableId = R.drawable.ic_woof_logo)
+
+        CustomImage(
+            drawableId = R.drawable.ic_woof_logo,
+            colorFilter = ColorFilter.tint(Color.Green)
+        )
+    }
+}
+
+@SuppressLint("ConfigurationScreenWidthHeight")
+@Composable
+private fun CustomImage(
+    painter: Painter? = null,
+    @DrawableRes drawableId: Int = R.drawable.ic_woof_logo,
+    @SuppressLint("ModifierParameter") modifier: Modifier = Modifier,
+    colorFilter: ColorFilter? = null
+) {
+    val widthFraction = 0.5f
+    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+    val imageHeight = screenWidth * widthFraction
+
+    Image(
+        painter = painter ?: painterResource(id = drawableId),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        colorFilter = colorFilter,
+        modifier = Modifier
+            .fillMaxWidth(fraction = widthFraction)
+            .height(imageHeight)
+            .padding(dimensionResource(R.dimen.padding_small_x))
+            .then(modifier)
+    )
+}
+
 
 //endregion
 
