@@ -12,6 +12,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.mycompose.R
+import com.example.mycompose.component_research.ui.home_screen.ColumnSpacer
 import com.example.mycompose.component_research.ui.theme.ComponentResearchTheme
 import kotlinx.coroutines.CoroutineScope
 
@@ -32,6 +33,9 @@ fun ImagePage(
             .verticalScroll(rememberScrollState())
     ) {
         ImageShowcase()
+        ColumnSpacer()
+        GraphicsShowcase()
+        ColumnSpacer()
     }
 }
 
