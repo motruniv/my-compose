@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="drawer_menu">Drawer menu</string>
+    <string name="select_app">Select app</string>
+    <string name="empty_screen">Empty screen</string>
+    <string name="component_research">Component Research</string>
+
+</resources>
