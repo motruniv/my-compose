@@ -88,6 +88,7 @@ fun DrawerMenu(
 
                     DrawerMenuItem(SelectedApp.NotSelected)
                     DrawerMenuItem(SelectedApp.ComponentResearchApp)
+                    DrawerMenuItem(SelectedApp.IntroCoroutinesApp)
                 }
             }
         },

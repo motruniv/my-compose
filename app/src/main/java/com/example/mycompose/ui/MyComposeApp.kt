@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import com.example.mycompose.common.ui.utils.ThemedPreviews
 import com.example.mycompose.component_research.ui.ComponentResearchApp
 import com.example.mycompose.data.SelectedApp
+import com.example.mycompose.intro_coroutines.ui.IntroCoroutinesApp
 import com.example.mycompose.ui.app_theme.MyComposeTheme
 
 @Composable
@@ -18,6 +19,7 @@ fun MyComposeApp(initialDrawerValue: DrawerValue = DrawerValue.Closed) {
         when (selectedApp.value) {
             SelectedApp.NotSelected -> {}
             SelectedApp.ComponentResearchApp -> ComponentResearchApp()
+            SelectedApp.IntroCoroutinesApp -> IntroCoroutinesApp()
         }
     }
 }

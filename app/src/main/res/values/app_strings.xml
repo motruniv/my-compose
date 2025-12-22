@@ -5,5 +5,6 @@
     <string name="select_app">Select app</string>
     <string name="empty_screen">Empty screen</string>
     <string name="component_research">Component Research</string>
+    <string name="intro_coroutines">Intro Coroutines</string>
 
 </resources>
