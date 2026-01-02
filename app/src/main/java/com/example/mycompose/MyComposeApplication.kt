@@ -29,6 +29,10 @@ class MyComposeApplication : Application(), ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
+
+        // Adds the coroutine name to the thread name in Logcat. Use this only in debug mode.
+        System.setProperty("kotlinx.coroutines.debug", "on")
+
         container = AppDataContainer(this)
     }
 
