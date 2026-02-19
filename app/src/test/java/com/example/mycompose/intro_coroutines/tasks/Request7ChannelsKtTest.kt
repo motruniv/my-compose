@@ -26,4 +26,9 @@ class Request7ChannelsKtTest {
             Assert.assertEquals("Wrong intermediate result after $time:", expected.users, users)
         }
     }
+
+    @Test
+    fun testChannels2() {
+        testLoadContributorsProgress(::loadContributorsChannels, concurrentProgressResults)
+    }
 }

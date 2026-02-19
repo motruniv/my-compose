@@ -19,6 +19,8 @@ enum class Variant {
     CONCURRENT,       // Request5Concurrent
     NOT_CANCELLABLE,  // Request6NotCancellable
     PROGRESS,         // Request6Progress
+    PROGRESS_CONCURRENT, // Request6ProgressConcurrent
+    PROGRESS_CHANNELS,   // Request6ProgressChannels
     CHANNELS          // Request7Channels
 }
 
@@ -104,9 +106,21 @@ interface Contributors: CoroutineScope {
             PROGRESS -> { // Showing progress
                 launch(Dispatchers.Default) {
                     loadContributorsProgress(service, req) { users, completed ->
-                        withContext(Dispatchers.Main) {
-                            updateResults(users, startTime, completed)
-                        }
+                        updateResults(users, startTime, completed)
+                    }
+                }.setUpCancellation()
+            }
+            PROGRESS_CONCURRENT -> { // Showing progress with concurrency using shared state
+                launch(Dispatchers.Default) {
+                    loadContributorsProgressConcurrent(service, req) { users, completed ->
+                        updateResults(users, startTime, completed)
+                    }
+                }.setUpCancellation()
+            }
+            PROGRESS_CHANNELS -> { // Showing progress with concurrency using channel
+                launch(Dispatchers.Default) {
+                    loadContributorsProgressChannels(service, req) { users, completed ->
+                        updateResults(users, startTime, completed)
                     }
                 }.setUpCancellation()
             }

@@ -26,4 +26,9 @@ class Request6ProgressKtTest {
             Assert.assertEquals("Wrong intermediate result after $time:", expected.users, users)
         }
     }
+
+    @Test
+    fun testProgress2() {
+        testLoadContributorsProgress(::loadContributorsProgress, progressResults)
+    }
 }

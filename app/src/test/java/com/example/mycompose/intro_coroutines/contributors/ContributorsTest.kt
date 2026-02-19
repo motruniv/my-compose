@@ -2,7 +2,6 @@ package com.example.mycompose.intro_coroutines.contributors
 
 import android.annotation.SuppressLint
 import ch.qos.logback.classic.Level
-import com.example.mycompose.common.core.log
 import com.example.mycompose.test_utils.core.prn
 import com.example.mycompose.test_utils.rules.LogLevelRule
 import com.example.mycompose.test_utils.rules.MainDispatcherRule
@@ -76,16 +75,30 @@ class ContributorsTest {
 
     @Test
     fun testLoadProgress() {
-        log("Start testLoadProgress()")
+        prn("Start testLoadProgress()")
         testLoadContributors(Variant.PROGRESS)
-        log("Finish testLoadProgress()")
+        prn("Finish testLoadProgress()")
+    }
+
+    @Test
+    fun testLoadProgressConcurrent() {
+        prn("Start testLoadProgressConcurrent()")
+        testLoadContributors(Variant.PROGRESS_CONCURRENT)
+        prn("Finish testLoadProgressConcurrent()")
+    }
+
+    @Test
+    fun testLoadProgressChannels() {
+        prn("Start testLoadProgressChannels()")
+        testLoadContributors(Variant.PROGRESS_CHANNELS)
+        prn("Finish testLoadProgressChannels()")
     }
 
     @Test
     fun testLoadChannels() {
-        log("Start testLoadChannels()")
+        prn("Start testLoadChannels()")
         testLoadContributors(Variant.CHANNELS)
-        log("Finish testLoadChannels()")
+        prn("Finish testLoadChannels()")
     }
 
     private fun testLoadContributors(
