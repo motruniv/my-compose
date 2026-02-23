@@ -9,7 +9,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.unit.dp
 import com.example.mycompose.R
+import com.example.mycompose.component_research.ui.home_screen.ColumnSpacer
+import com.example.mycompose.component_research.ui.home_screen.image_page.CardHeader
 import kotlinx.coroutines.CoroutineScope
 
 @Composable
@@ -29,5 +32,9 @@ fun EditPage(
             .verticalScroll(rememberScrollState())
     ) {
         TextFieldShowcase()
+        ColumnSpacer(16.dp)
+        MenuShowcase()
+        ColumnSpacer()
+        CardHeader("The end")
     }
 }

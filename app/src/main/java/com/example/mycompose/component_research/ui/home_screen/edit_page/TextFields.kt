@@ -64,11 +64,14 @@ import com.example.mycompose.component_research.data.DataSource
 import com.example.mycompose.component_research.ui.home_screen.ColumnSpacer
 import com.example.mycompose.component_research.ui.home_screen.OutlinedCardWithPadding
 import com.example.mycompose.component_research.ui.home_screen.RowSpacer
+import com.example.mycompose.component_research.ui.home_screen.image_page.CardHeader
 import com.example.mycompose.component_research.ui.theme.ComponentResearchTheme
 
 @Composable
 fun TextFieldShowcase() {
     Column {
+        CardHeader("TextFields")
+        ColumnSpacer()
         RainbowColorsTextField()
         ColumnSpacer()
         PhoneNumberTextField()
@@ -92,14 +95,6 @@ fun TextFieldShowcase() {
         NewTextFieldAddMarkdownEmphasis()
         ColumnSpacer()
         NewNoLeadingZeros()
-
-        ColumnSpacer()
-        Text(
-            text = "The end",
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
     }
 }
 
