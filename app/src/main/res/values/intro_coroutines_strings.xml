@@ -2,6 +2,12 @@
 <resources>
 
     <string name="github_contributors">GitHub Contributors</string>
+    <string name="github_username">GitHub Username</string>
+    <string name="password_token">Password/Token</string>
+    <string name="organization">Organization</string>
+    <string name="variant">Variant</string>
     <string name="load_contributors">Load contributors</string>
+    <string name="login">Login</string>
+    <string name="contributions">Contributions</string>
 
 </resources>

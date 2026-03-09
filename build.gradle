@@ -6,7 +6,7 @@ buildscript {
         nav_version = '2.6.0' // June 7, 2023 - See https://developer.android.com/jetpack/androidx/releases/navigation#2.6.0 for details
         compose_version = '1.4.3' // Use compose_bom_version instead
         compose_bom_version = '2025.08.00' // See https://developer.android.com/jetpack/compose/bom/bom-mapping for details
-        compose_material3_version = '1.4.0-beta02'
+        compose_material3_version = '1.4.0'
         compose_compiler_version = '1.4.1' // See https://developer.android.com/jetpack/androidx/releases/compose-kotlin for details
         coroutines_version = '1.5.1' // '1.10.2' version causes some issues
         retrofit_version = '2.11.0'

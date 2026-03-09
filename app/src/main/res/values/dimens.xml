@@ -26,5 +26,6 @@
     <dimen name="circular_progress_indicator_size">48dp</dimen>
 
     <dimen name="fab_margin">16dp</dimen>
+    <dimen name="min_text_field_width">280dp</dimen>
 
 </resources>

@@ -1,5 +1,6 @@
 package com.example.mycompose.intro_coroutines.contributors
 
+import android.content.Context
 import com.example.mycompose.test_utils.core.prn
 import kotlinx.coroutines.Job
 
@@ -18,6 +19,9 @@ class ContributorsImpl(
         return getParams().variant
     }
 
+    override fun updateUsedVariant(usedVariant: Variant) {
+    }
+
     override fun updateContributors(users: List<User>) {
         prn("Contributors count: ${users.size}")
     }
@@ -31,9 +35,6 @@ class ContributorsImpl(
         }
     }
 
-    override fun addLoadListener(listener: () -> Unit) {
-    }
-
     override fun addOnWindowClosingListener(listener: () -> Unit) {
     }
 
@@ -43,6 +44,10 @@ class ContributorsImpl(
     override fun getParams(): Params {
         checkParams()
         return Params(USERNAME, PASSWORD, ORG, variant)
+    }
+
+    override fun getAppContext(): Context {
+        throw UnsupportedOperationException("The getAppContext() function should not be used in unit tests")
     }
 
     fun checkParams() {

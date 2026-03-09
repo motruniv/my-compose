@@ -1,51 +1,251 @@
 package com.example.mycompose.intro_coroutines.ui
 
+import android.annotation.SuppressLint
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mycompose.MyComposeApplication
 import com.example.mycompose.R
+import com.example.mycompose.common.core.log
+import com.example.mycompose.common.ui.menus.SimpleSpinner
 import com.example.mycompose.common.ui.utils.ThemedPreviews
+import com.example.mycompose.component_research.ui.home_screen.ColumnSpacer
 import com.example.mycompose.component_research.ui.home_screen.RowSpacer
+import com.example.mycompose.intro_coroutines.contributors.Params
+import com.example.mycompose.intro_coroutines.contributors.User
+import com.example.mycompose.intro_coroutines.contributors.Variant
 import com.example.mycompose.ui.app_theme.MyComposeTheme
 
 @Composable
-fun GitHubContributors(modifier: Modifier = Modifier) {
-    Column(
-        modifier.verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = stringResource(R.string.github_contributors),
-            style = MaterialTheme.typography.titleLarge,
-        )
+fun GitHubContributors(
+    modifier: Modifier = Modifier,
+    viewModel: GitHubContributorsViewModel = viewModel(factory = IntroCoroutinesViewModelProvider.Factory)
+) {
+    val contributorsUiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-        Row {
-            Button(onClick = {}) {
-                Text(stringResource(R.string.load_contributors))
+    Surface(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            val inputFieldModifier = Modifier.width(dimensionResource(R.dimen.min_text_field_width))
+
+            Text(
+                text = stringResource(R.string.github_contributors),
+                fontWeight = FontWeight.Bold
+            )
+
+            ColumnSpacer(4.dp)
+
+            OutlinedTextField(
+                modifier = inputFieldModifier,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                value = contributorsUiState.username,
+                onValueChange = { viewModel.updateUsername(it) },
+                label = { Text(stringResource(R.string.github_username)) },
+            )
+
+            OutlinedTextField(
+                modifier = inputFieldModifier,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
+                visualTransformation = PasswordVisualTransformation(),
+                value = contributorsUiState.password,
+                onValueChange = { viewModel.updatePassword(it) },
+                label = { Text(stringResource(R.string.password_token)) },
+            )
+
+            ColumnSpacer()
+
+            OutlinedTextField(
+                modifier = inputFieldModifier,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                value = contributorsUiState.org,
+                onValueChange = { viewModel.updateOrganization(it) },
+                label = { Text(stringResource(R.string.organization)) },
+            )
+
+            SimpleSpinner(
+                inputFieldModifier,
+                viewModel.getVariantSpinnerUiState(),
+                viewModel.getVariantSpinnerUiEvents()
+            )
+
+            ColumnSpacer()
+
+            Row {
+                Button(
+                    enabled = contributorsUiState.newLoadingEnabled,
+                    onClick = { viewModel.onLoadContributorsRequest() }
+                ) {
+                    Text(stringResource(R.string.load_contributors))
+                }
+
+                RowSpacer()
+
+                OutlinedButton(
+                    enabled = contributorsUiState.cancellationEnabled,
+                    onClick = { viewModel.onCancelLoading() }
+                ) {
+                    Text(stringResource(R.string.cancel))
+                }
             }
 
-            RowSpacer()
+            ColumnSpacer()
 
-            OutlinedButton(onClick = {}) {
-                Text(stringResource(R.string.cancel))
+            Row {
+                if (contributorsUiState.showLoadingProgress) {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .padding(vertical = dimensionResource(R.dimen.padding_small_x))
+                            .size(dimensionResource(R.dimen.image_size_small_x))
+                    )
+                }
+
+                RowSpacer()
+                Text(contributorsUiState.loadingStatus)
+            }
+
+            LoadingResults(
+                contributorsUiState.usedVariant,
+                contributorsUiState.contributors,
+                Modifier.width(dimensionResource(R.dimen.min_text_field_width))
+            )
+        }
+    }
+}
+
+@Composable
+fun LoadingResults(usedVariant: Variant?, contributors: List<User>, modifier: Modifier = Modifier) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        usedVariant?.let {
+            val loadedContributors =
+                "Loaded ${contributors.size} contributors by $it"
+            log(loadedContributors)
+
+            ColumnSpacer(4.dp)
+            HorizontalDivider()
+            ColumnSpacer()
+
+            Text(
+                text = loadedContributors,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            ColumnSpacer()
+            UserContributionsHeader(modifier)
+        }
+
+        LazyColumn(modifier = modifier) {
+            items(contributors) {
+                UserContributions(it)
             }
         }
     }
 }
 
+@Composable
+fun UserContributionsHeader(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = stringResource(R.string.login),
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        RowSpacer()
+
+        Text(
+            text = stringResource(R.string.contributions),
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun UserContributions(
+    user: User,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = user.login,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+
+        RowSpacer()
+
+        Text(
+            text = user.contributions.toString(),
+            maxLines = 1,
+            overflow = TextOverflow.Visible,
+        )
+    }
+}
+
+@SuppressLint("ViewModelConstructorInComposable")
 @ThemedPreviews
 @Composable
 fun GitHubContributorsPreview() {
     MyComposeTheme {
-        GitHubContributors()
+        GitHubContributors(
+            viewModel = object : GitHubContributorsViewModel(MyComposeApplication()) {}
+        )
+    }
+}
+
+@ThemedPreviews
+@Composable
+fun LoadingResultsPreview() {
+    val contributors = listOf(
+        User("User name", 3),
+        User("User long name long name long name", 35)
+    )
+
+    MyComposeTheme {
+        Surface {
+            LoadingResults(Variant.PROGRESS_CHANNELS, contributors, Modifier.width(280.dp))
+        }
     }
 }

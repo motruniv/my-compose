@@ -1,13 +1,13 @@
 package com.example.mycompose.intro_coroutines.contributors
 
 import android.annotation.SuppressLint
+import android.content.Context
+import android.os.StrictMode
 import com.example.mycompose.common.core.log
 import com.example.mycompose.intro_coroutines.contributors.Contributors.LoadingStatus.*
 import com.example.mycompose.intro_coroutines.contributors.Variant.*
 import kotlinx.coroutines.*
 import com.example.mycompose.intro_coroutines.tasks.*
-//import java.awt.event.ActionListener  // FIXME: delete
-//import javax.swing.SwingUtilities  // FIXME: delete
 import kotlin.coroutines.CoroutineContext
 import kotlin.system.exitProcess
 
@@ -21,7 +21,11 @@ enum class Variant {
     PROGRESS,         // Request6Progress
     PROGRESS_CONCURRENT, // Request6ProgressConcurrent
     PROGRESS_CHANNELS,   // Request6ProgressChannels
-    CHANNELS          // Request7Channels
+    CHANNELS;         // Request7Channels
+
+    companion object {
+        val DEFAULT = PROGRESS_CHANNELS
+    }
 }
 
 interface Contributors: CoroutineScope {
@@ -33,14 +37,7 @@ interface Contributors: CoroutineScope {
         get() = job + Dispatchers.Main
 
     fun init() {
-        // Start a new loading on 'load' click
-/* // FIXME: Delete because it should not be used this way. This logic is moved to the onLoadContributorsRequest() function
-        addLoadListener {
-            saveParams()
-            loadContributors()
-        }
-*/
-
+        // FIXME: Handle the app termination
         // Save preferences and exit on closing the window
         addOnWindowClosingListener {
             job.cancel()
@@ -52,15 +49,26 @@ interface Contributors: CoroutineScope {
         loadInitialParams()
     }
 
+    /** Start the loading if the 'Load ...' button was clicked */
     fun onLoadContributorsRequest() {
         log("onLoadContributorsRequest()")
         saveParams()
         loadContributors()
     }
 
-    // FIXME: move it to the ContributorsViewModel
+    /** Cancel the loading job if the 'Cancel' button was clicked */
+    fun onCancelLoading() {
+        log("onCancelLoading()")
+        loadingJob?.cancel()
+        loadingJob = null
+        updateLoadingStatus(CANCELED)
+    }
+
     @SuppressLint("NewApi")
     fun loadContributors() {
+        // NOTEOF: It is better to limit the use of objects like GitHubService to the repository.
+        // That is, in this method, instead of 'service', it is better to use a 'repository' that
+        // can be obtained from the ViewModel. The method itself can also be moved to the ViewModel.
         val (username, password, org, _) = getParams()
         val req = RequestData(username, password, org)
 
@@ -69,10 +77,21 @@ interface Contributors: CoroutineScope {
 
         val startTime = System.currentTimeMillis()
 
-        log("Loading variant: ${getSelectedVariant()}")
-        when (getSelectedVariant()) {
+        val usedVariant = getSelectedVariant()
+        updateUsedVariant(usedVariant)
+
+        when (usedVariant) {
             BLOCKING -> { // Blocking UI thread
-                val users = loadContributorsBlocking(service, req)
+                val currentPolicy = StrictMode.getThreadPolicy()
+                val users: List<User>
+
+                try {
+                    StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().permitAll().build()) // Temporarily permit everything
+                    users = loadContributorsBlocking(service, req)
+                } finally {
+                    StrictMode.setThreadPolicy(currentPolicy)
+                }
+
                 updateResults(users, startTime)
             }
             BACKGROUND -> { // Blocking a background thread
@@ -134,7 +153,7 @@ interface Contributors: CoroutineScope {
         }
     }
 
-    private enum class LoadingStatus { COMPLETED, CANCELED, IN_PROGRESS }
+    enum class LoadingStatus { COMPLETED, CANCELED, IN_PROGRESS }
 
     private fun clearResults() {
         updateContributors(listOf())
@@ -154,8 +173,8 @@ interface Contributors: CoroutineScope {
         }
     }
 
-    private fun updateLoadingStatus(
-        status: LoadingStatus,
+    fun updateLoadingStatus(
+        status: LoadingStatus? = null,
         startTime: Long? = null
     ) {
         val time = if (startTime != null) {
@@ -163,12 +182,15 @@ interface Contributors: CoroutineScope {
             "${(time / 1000)}.${time % 1000 / 100} sec"
         } else ""
 
-        val text = "Loading status: " +
-                when (status) {
-                    COMPLETED -> "completed in $time"
-                    IN_PROGRESS -> "in progress $time"
-                    CANCELED -> "canceled"
-                }
+        val text = status?.let {
+            "Loading status: " +
+                    when (status) {
+                        COMPLETED -> "completed in $time"
+                        IN_PROGRESS -> "in progress $time"
+                        CANCELED -> "canceled"
+                    }
+        } ?: ""
+
         setLoadingStatus(text, status == IN_PROGRESS)
     }
 
@@ -178,30 +200,12 @@ interface Contributors: CoroutineScope {
 
         loadingJob = this
 
-/* // FIXME: delete. This logic is moved to the onCancelLoading() function
-        // cancel the loading job if the 'cancel' button was clicked
-        val listener = ActionListener {
-            loadingJob.cancel()
-            updateLoadingStatus(CANCELED)
-        }
-        addCancelListener(listener)
-*/
-
-        // update the status and remove the listener after the loading job is completed
+        // update the status after the loading job is completed
         launch {
             loadingJob?.join()
             loadingJob = null
             setActionsStatus(newLoadingEnabled = true)
-//            removeCancelListener(listener) // FIXME: delete
         }
-    }
-
-    /** Cancel the loading job if the 'cancel' button was clicked */
-    fun onCancelLoading() {
-        log("onCancelLoading()")
-        loadingJob?.cancel()
-        loadingJob = null
-        updateLoadingStatus(CANCELED)
     }
 
     fun loadInitialParams() {
@@ -212,13 +216,14 @@ interface Contributors: CoroutineScope {
         val params = getParams()
         if (params.username.isEmpty() && params.password.isEmpty()) {
             removeStoredParams()
-        }
-        else {
+        } else {
             saveParams(params)
         }
     }
 
     fun getSelectedVariant(): Variant
+
+    fun updateUsedVariant(usedVariant: Variant)
 
     fun updateContributors(users: List<User>)
 
@@ -226,15 +231,11 @@ interface Contributors: CoroutineScope {
 
     fun setActionsStatus(newLoadingEnabled: Boolean, cancellationEnabled: Boolean = false)
 
-//    fun addCancelListener(listener: ActionListener) // FIXME: delete
-
-//    fun removeCancelListener(listener: ActionListener) // FIXME: delete
-
-    fun addLoadListener(listener: () -> Unit)
-
-    fun addOnWindowClosingListener(listener: () -> Unit)
+    fun addOnWindowClosingListener(listener: () -> Unit) // CLEARUP: is it necessary?
 
     fun setParams(params: Params)
 
     fun getParams(): Params
+
+    fun getAppContext() : Context
 }

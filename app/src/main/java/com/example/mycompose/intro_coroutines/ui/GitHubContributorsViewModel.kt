@@ -1,0 +1,154 @@
+package com.example.mycompose.intro_coroutines.ui
+
+import android.app.Application
+import android.content.Context
+import androidx.lifecycle.AndroidViewModel
+import com.example.mycompose.R
+import com.example.mycompose.common.core.log
+import com.example.mycompose.common.core.logt
+import com.example.mycompose.common.ui.menus.SimpleSpinnerUiEvents
+import com.example.mycompose.common.ui.menus.SimpleSpinnerUiState
+import com.example.mycompose.common.ui.utils.UiText
+import com.example.mycompose.intro_coroutines.contributors.Contributors
+import com.example.mycompose.intro_coroutines.contributors.Params
+import com.example.mycompose.intro_coroutines.contributors.User
+import com.example.mycompose.intro_coroutines.contributors.Variant
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+data class GitHubContributorsState(
+    val username: String = "",
+    val password: String = "",
+    val org: String = "",
+    val variant: Variant = Variant.BLOCKING,
+    val usedVariant: Variant? = null,
+    val contributors: List<User> = listOf(),
+    val newLoadingEnabled: Boolean = true,
+    val cancellationEnabled: Boolean = false,
+    val showLoadingProgress: Boolean = false,
+    val loadingStatus: String = ""
+)
+
+private fun getParamsFromState(state: GitHubContributorsState) : Params = Params(
+    username = state.username,
+    password = state.password,
+    org = state.org,
+    variant = state.variant
+)
+
+open class GitHubContributorsViewModel(application: Application) : AndroidViewModel(application), Contributors {
+
+    override val job: Job = Job()
+    override var loadingJob: Job? = null
+
+    private val _uiState = MutableStateFlow(GitHubContributorsState())
+    val uiState: StateFlow<GitHubContributorsState> = _uiState.asStateFlow()
+
+    init {
+        init()
+    }
+
+    final override fun init() {
+        super.init()
+    }
+
+    fun updateUsername(value: String) {
+        _uiState.update { currentState -> currentState.copy(username = value) }
+    }
+
+    fun updatePassword(value: String) {
+        _uiState.update { currentState -> currentState.copy(password = value) }
+    }
+
+    fun updateOrganization(value: String) {
+        _uiState.update { currentState -> currentState.copy(org = value) }
+    }
+
+    //region Selected variant
+
+    fun getAllVariants() : List<Variant> {
+        return Variant.entries
+    }
+
+    override fun getSelectedVariant(): Variant {
+        return getParams().variant
+    }
+
+    fun updateSelectedVariant(selectedVariant: String) {
+        logt("selectedVariant = $selectedVariant")
+
+        _uiState.update { currentState ->
+            currentState.copy(
+                variant = Variant.valueOf(selectedVariant)
+            )
+        }
+    }
+
+    fun getVariantSpinnerUiState() = SimpleSpinnerUiState(
+        getAllVariants().map { it.toString() },
+        getSelectedVariant().toString(),
+        UiText.StringResource(R.string.variant)
+    )
+
+    fun getVariantSpinnerUiEvents() = SimpleSpinnerUiEvents(
+        ::updateSelectedVariant
+    )
+
+    //endregion
+
+    override fun updateUsedVariant(usedVariant: Variant) {
+        logt("Used loading variant: $usedVariant")
+        _uiState.update { currentState -> currentState.copy(usedVariant = usedVariant) }
+    }
+
+    override fun updateContributors(users: List<User>) {
+        logt("contributors = $users")
+        _uiState.update { currentState -> currentState.copy(contributors = users) }
+    }
+
+    override fun setLoadingStatus(text: String, iconRunning: Boolean) {
+        log(text)
+
+        _uiState.update { currentState ->
+            currentState.copy(
+                loadingStatus = text,
+                showLoadingProgress = iconRunning
+            )
+        }
+    }
+
+    override fun setActionsStatus(newLoadingEnabled: Boolean, cancellationEnabled: Boolean) {
+        _uiState.update { currentState ->
+            currentState.copy(
+                newLoadingEnabled = newLoadingEnabled,
+                cancellationEnabled = cancellationEnabled
+            )
+        }
+    }
+
+    override fun addOnWindowClosingListener(listener: () -> Unit) {
+//        TODO("Not yet implemented")
+    }
+
+    override fun setParams(params: Params) {
+        _uiState.update { currentState ->
+            currentState.copy(
+                username = params.username,
+                password = params.password,
+                org = params.org,
+                variant = params.variant
+            )
+        }
+    }
+
+    override fun getParams(): Params {
+        return getParamsFromState(uiState.value)
+    }
+
+    override fun getAppContext(): Context {
+        return getApplication<Application>().applicationContext
+    }
+}
