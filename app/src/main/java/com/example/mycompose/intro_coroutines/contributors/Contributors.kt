@@ -69,11 +69,11 @@ interface Contributors: CoroutineScope {
         // NOTEOF: It is better to limit the use of objects like GitHubService to the repository.
         // That is, in this method, instead of 'service', it is better to use a 'repository' that
         // can be obtained from the ViewModel. The method itself can also be moved to the ViewModel.
-        val (username, password, org, _) = getParams()
-        val req = RequestData(username, password, org)
+        val (password, org, _) = getParams()
+        val req = RequestData(password, org)
 
         clearResults()
-        val service = createGitHubService(req.username, req.password)
+        val service = createGitHubService(req.password)
 
         val startTime = System.currentTimeMillis()
 
@@ -214,7 +214,7 @@ interface Contributors: CoroutineScope {
 
     fun saveParams() {
         val params = getParams()
-        if (params.username.isEmpty() && params.password.isEmpty()) {
+        if (params.password.isEmpty()) {
             removeStoredParams()
         } else {
             saveParams(params)

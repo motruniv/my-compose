@@ -13,7 +13,6 @@ import retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.GET
 import retrofit2.http.Path
-import java.util.Base64
 
 interface GitHubService {
     @GET("orgs/{org}/repos?per_page=100")
@@ -53,7 +52,6 @@ data class User(
 
 @Serializable
 data class RequestData(
-    val username: String,
     val password: String,
     val org: String
 )
@@ -61,8 +59,8 @@ data class RequestData(
 private val json = Json { ignoreUnknownKeys = true }
 
 @RequiresApi(Build.VERSION_CODES.O)
-fun createGitHubService(username: String, password: String): GitHubService {
-    val authToken = "Basic " + Base64.getEncoder().encode("$username:$password".toByteArray()).toString(Charsets.UTF_8)
+fun createGitHubService(password: String): GitHubService {
+    val authToken = "Bearer $password"
     val httpClient = OkHttpClient.Builder()
         .addInterceptor { chain ->
             val original = chain.request()

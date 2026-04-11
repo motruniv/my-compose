@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class GitHubContributorsState(
-    val username: String = "",
     val password: String = "",
     val org: String = "",
     val variant: Variant = Variant.BLOCKING,
@@ -33,7 +32,6 @@ data class GitHubContributorsState(
 )
 
 private fun getParamsFromState(state: GitHubContributorsState) : Params = Params(
-    username = state.username,
     password = state.password,
     org = state.org,
     variant = state.variant
@@ -53,10 +51,6 @@ open class GitHubContributorsViewModel(application: Application) : AndroidViewMo
 
     final override fun init() {
         super.init()
-    }
-
-    fun updateUsername(value: String) {
-        _uiState.update { currentState -> currentState.copy(username = value) }
     }
 
     fun updatePassword(value: String) {
@@ -136,7 +130,6 @@ open class GitHubContributorsViewModel(application: Application) : AndroidViewMo
     override fun setParams(params: Params) {
         _uiState.update { currentState ->
             currentState.copy(
-                username = params.username,
                 password = params.password,
                 org = params.org,
                 variant = params.variant

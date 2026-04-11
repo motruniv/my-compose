@@ -1,6 +1,6 @@
 package com.example.mycompose.intro_coroutines.contributors
 
-val testRequestData = RequestData("username", "password", "org")
+val testRequestData = RequestData("password", "org")
 
 data class TestRepo(val name: String, val delay: Long, val users: List<User>)
 

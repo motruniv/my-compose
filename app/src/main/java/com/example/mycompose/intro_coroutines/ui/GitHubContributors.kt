@@ -40,7 +40,6 @@ import com.example.mycompose.common.ui.menus.SimpleSpinner
 import com.example.mycompose.common.ui.utils.ThemedPreviews
 import com.example.mycompose.component_research.ui.home_screen.ColumnSpacer
 import com.example.mycompose.component_research.ui.home_screen.RowSpacer
-import com.example.mycompose.intro_coroutines.contributors.Params
 import com.example.mycompose.intro_coroutines.contributors.User
 import com.example.mycompose.intro_coroutines.contributors.Variant
 import com.example.mycompose.ui.app_theme.MyComposeTheme
@@ -69,22 +68,12 @@ fun GitHubContributors(
 
             OutlinedTextField(
                 modifier = inputFieldModifier,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                value = contributorsUiState.username,
-                onValueChange = { viewModel.updateUsername(it) },
-                label = { Text(stringResource(R.string.github_username)) },
-            )
-
-            OutlinedTextField(
-                modifier = inputFieldModifier,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
                 visualTransformation = PasswordVisualTransformation(),
                 value = contributorsUiState.password,
                 onValueChange = { viewModel.updatePassword(it) },
-                label = { Text(stringResource(R.string.password_token)) },
+                label = { Text(stringResource(R.string.personal_access_token)) },
             )
-
-            ColumnSpacer()
 
             OutlinedTextField(
                 modifier = inputFieldModifier,

@@ -43,7 +43,7 @@ class ContributorsImpl(
 
     override fun getParams(): Params {
         checkParams()
-        return Params(USERNAME, PASSWORD, ORG, variant)
+        return Params(PASSWORD, ORG, variant)
     }
 
     override fun getAppContext(): Context {
@@ -51,13 +51,12 @@ class ContributorsImpl(
     }
 
     fun checkParams() {
-        if (USERNAME.isBlank() || PASSWORD.isBlank() && ORG.isBlank()) {
-            throw IllegalArgumentException("Username, password, and organization cannot be empty")
+        if (PASSWORD.isBlank() || ORG.isBlank()) {
+            throw IllegalArgumentException("Password and organization cannot be empty")
         }
     }
 
     companion object {
-        const val USERNAME: String = ""
         const val PASSWORD: String = ""
         const val ORG: String = "bumptech" // "kotlin"
     }
