@@ -209,7 +209,9 @@ interface Contributors: CoroutineScope {
     }
 
     fun loadInitialParams() {
-        setParams(loadStoredParams())
+        launch {
+            setParams(loadStoredParams())
+        }
     }
 
     fun saveParams() {
@@ -238,4 +240,25 @@ interface Contributors: CoroutineScope {
     fun getParams(): Params
 
     fun getAppContext() : Context
+
+    val manager: ParamsManager
+        get() = ParamsManager(getAppContext())
+
+    fun saveParams(params: Params) {
+        launch {
+            manager.saveParams(params)
+        }
+    }
+
+    suspend fun loadStoredParams(): Params = coroutineScope {
+        async {
+            manager.getParamsOnce()
+        }.await()
+    }
+
+    fun removeStoredParams() {
+        launch {
+            manager.removeParams()
+        }
+    }
 }
