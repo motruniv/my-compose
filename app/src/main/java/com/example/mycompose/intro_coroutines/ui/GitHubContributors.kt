@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -33,7 +34,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.mycompose.MyComposeApplication
 import com.example.mycompose.R
 import com.example.mycompose.common.core.log
 import com.example.mycompose.common.ui.menus.SimpleSpinner
@@ -42,12 +42,16 @@ import com.example.mycompose.component_research.ui.home_screen.ColumnSpacer
 import com.example.mycompose.component_research.ui.home_screen.RowSpacer
 import com.example.mycompose.intro_coroutines.contributors.User
 import com.example.mycompose.intro_coroutines.contributors.Variant
+import com.example.mycompose.ui.ViewModelFactoryForPreview
 import com.example.mycompose.ui.app_theme.MyComposeTheme
 
 @Composable
 fun GitHubContributors(
     modifier: Modifier = Modifier,
-    viewModel: GitHubContributorsViewModel = viewModel(factory = IntroCoroutinesViewModelProvider.Factory)
+    viewModel: GitHubContributorsViewModel = viewModel(
+        factory = if (LocalInspectionMode.current) ViewModelFactoryForPreview()
+        else IntroCoroutinesViewModelProvider.Factory
+    )
 ) {
     val contributorsUiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -218,9 +222,7 @@ fun UserContributions(
 @Composable
 fun GitHubContributorsPreview() {
     MyComposeTheme {
-        GitHubContributors(
-            viewModel = object : GitHubContributorsViewModel(MyComposeApplication()) {}
-        )
+        GitHubContributors()
     }
 }
 
