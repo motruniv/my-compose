@@ -9,12 +9,21 @@ import java.util.*
 import java.util.concurrent.CountDownLatch
 import kotlin.concurrent.thread
 
-fun loadContributorsCallbacks(service: GitHubService, req: RequestData, updateResults: (List<User>) -> Unit) {
+fun loadContributorsCallbacks(service: GitHubService, req: RequestData, updateResults: (List<User>, error: Throwable?) -> Unit) {
     service.getOrgReposCall(req.org).onResponse { responseRepos ->
-        if (responseRepos == null) return@onResponse
+        if (responseRepos == null) {
+            updateResults(emptyList(), getUnexpectedError())
+            return@onResponse
+        }
+
+        logRepos(req, responseRepos)
+
+        if (!responseRepos.isSuccessful) {
+            updateResults(emptyList(), getLoadingReposError(req.org))
+            return@onResponse
+        }
 
         thread {
-            logRepos(req, responseRepos)
             val repos = responseRepos.bodyList()
             val allUsers = Collections.synchronizedList(mutableListOf<User>())
             val countDownLatch = CountDownLatch(repos.size)
@@ -30,7 +39,7 @@ fun loadContributorsCallbacks(service: GitHubService, req: RequestData, updateRe
                 }
             }
             countDownLatch.await()
-            updateResults(allUsers.aggregate())
+            updateResults(allUsers.aggregate(), null)
         }
     }
 }

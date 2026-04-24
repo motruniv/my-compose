@@ -83,77 +83,77 @@ interface Contributors: CoroutineScope {
         when (usedVariant) {
             BLOCKING -> { // Blocking UI thread
                 val currentPolicy = StrictMode.getThreadPolicy()
-                val users: List<User>
+                val usersResult: Result<List<User>>
 
                 try {
                     StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().permitAll().build()) // Temporarily permit everything
-                    users = loadContributorsBlocking(service, req)
+                    usersResult = loadContributorsBlocking(service, req)
                 } finally {
                     StrictMode.setThreadPolicy(currentPolicy)
                 }
 
-                updateResults(users, startTime)
+                updateResults(usersResult, startTime)
             }
             BACKGROUND -> { // Blocking a background thread
-                loadContributorsBackground(service, req) { users ->
-                    updateResults(users, startTime)
+                loadContributorsBackground(service, req) { usersResult ->
+                    updateResults(usersResult, startTime)
                 }
             }
             CALLBACKS -> { // Using callbacks
-                loadContributorsCallbacks(service, req) { users ->
-                    updateResults(users, startTime)
+                loadContributorsCallbacks(service, req) { users, error ->
+                    updateResults(users, startTime, error = error)
                 }
             }
             SUSPEND -> { // Using coroutines
                 launch {
-                    val users = loadContributorsSuspend(service, req)
-                    updateResults(users, startTime)
+                    val usersResult = loadContributorsSuspend(service, req)
+                    updateResults(usersResult, startTime)
                 }.setUpCancellation()
             }
             CONCURRENT -> { // Performing requests concurrently
                 launch {
-                    val users = loadContributorsConcurrent(service, req)
-                    updateResults(users, startTime)
+                    val usersResult = loadContributorsConcurrent(service, req)
+                    updateResults(usersResult, startTime)
                 }.setUpCancellation()
             }
             NOT_CANCELLABLE -> { // Performing requests in a non-cancellable way
                 launch {
-                    val users = loadContributorsNotCancellable(service, req)
-                    updateResults(users, startTime)
+                    val usersResult = loadContributorsNotCancellable(service, req)
+                    updateResults(usersResult, startTime)
                 }.setUpCancellation()
             }
             PROGRESS -> { // Showing progress
                 launch(Dispatchers.Default) {
-                    loadContributorsProgress(service, req) { users, completed ->
-                        updateResults(users, startTime, completed)
+                    loadContributorsProgress(service, req) { users, completed, error ->
+                        updateResults(users, startTime, completed, error)
                     }
                 }.setUpCancellation()
             }
             PROGRESS_CONCURRENT -> { // Showing progress with concurrency using shared state
                 launch(Dispatchers.Default) {
-                    loadContributorsProgressConcurrent(service, req) { users, completed ->
-                        updateResults(users, startTime, completed)
+                    loadContributorsProgressConcurrent(service, req) { users, completed, error ->
+                        updateResults(users, startTime, completed, error)
                     }
                 }.setUpCancellation()
             }
             PROGRESS_CHANNELS -> { // Showing progress with concurrency using channel
                 launch(Dispatchers.Default) {
-                    loadContributorsProgressChannels(service, req) { users, completed ->
-                        updateResults(users, startTime, completed)
+                    loadContributorsProgressChannels(service, req) { users, completed, error ->
+                        updateResults(users, startTime, completed, error)
                     }
                 }.setUpCancellation()
             }
             CHANNELS -> {  // Performing requests concurrently and showing progress
                 launch(Dispatchers.Default) {
-                    loadContributorsChannels(service, req) { users, completed ->
-                        updateResults(users, startTime, completed)
+                    loadContributorsChannels(service, req) { users, completed, error ->
+                        updateResults(users, startTime, completed, error)
                     }
                 }.setUpCancellation()
             }
         }
     }
 
-    enum class LoadingStatus { COMPLETED, CANCELED, IN_PROGRESS }
+    enum class LoadingStatus { COMPLETED, ERROR, CANCELED, IN_PROGRESS }
 
     private fun clearResults() {
         updateContributors(listOf())
@@ -162,12 +162,30 @@ interface Contributors: CoroutineScope {
     }
 
     private fun updateResults(
-        users: List<User>,
+        usersResult: Result<List<User>>,
         startTime: Long,
         completed: Boolean = true
     ) {
+        updateResults(
+            users = usersResult.getOrDefault(emptyList()),
+            startTime = startTime,
+            completed = completed,
+            error = usersResult.exceptionOrNull()
+        )
+    }
+
+    private fun updateResults(
+        users: List<User>,
+        startTime: Long,
+        completed: Boolean = true,
+        error: Throwable? = null
+    ) {
+        val loadingStatus = if (error != null) ERROR
+        else if (completed) COMPLETED
+        else IN_PROGRESS
+
         updateContributors(users)
-        updateLoadingStatus(if (completed) COMPLETED else IN_PROGRESS, startTime)
+        updateLoadingStatus(loadingStatus, startTime, error)
         if (completed) {
             setActionsStatus(newLoadingEnabled = true)
         }
@@ -175,7 +193,8 @@ interface Contributors: CoroutineScope {
 
     fun updateLoadingStatus(
         status: LoadingStatus? = null,
-        startTime: Long? = null
+        startTime: Long? = null,
+        error: Throwable? = null
     ) {
         val time = if (startTime != null) {
             val time = System.currentTimeMillis() - startTime
@@ -186,6 +205,7 @@ interface Contributors: CoroutineScope {
             "Loading status: " +
                     when (status) {
                         COMPLETED -> "completed in $time"
+                        ERROR -> error?.message ?:  "unknown error"
                         IN_PROGRESS -> "in progress $time"
                         CANCELED -> "canceled"
                     }

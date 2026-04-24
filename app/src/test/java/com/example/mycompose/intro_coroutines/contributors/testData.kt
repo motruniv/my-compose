@@ -1,5 +1,7 @@
 package com.example.mycompose.intro_coroutines.contributors
 
+import com.example.mycompose.intro_coroutines.tasks.getLoadingReposError
+
 val testRequestData = RequestData("password", "org")
 
 data class TestRepo(val name: String, val delay: Long, val users: List<User>)
@@ -72,3 +74,9 @@ val concurrentProgressResults = listOf(
     ),
     expectedConcurrentResults
 )
+
+const val errorDelay = 100L
+
+val expectedError = getLoadingReposError(testRequestData.org)
+
+val expectedErrorResults = TestResults(errorDelay, emptyList())

@@ -1,6 +1,8 @@
 package com.example.mycompose.intro_coroutines.tasks
 
 import com.example.mycompose.intro_coroutines.contributors.MockGithubService
+import com.example.mycompose.intro_coroutines.contributors.expectedError
+import com.example.mycompose.intro_coroutines.contributors.expectedErrorResults
 import com.example.mycompose.intro_coroutines.contributors.progressResults
 import com.example.mycompose.intro_coroutines.contributors.testRequestData
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,7 +19,7 @@ class Request6ProgressKtTest {
         val startTime = currentTime
         var index = 0
 
-        loadContributorsProgress(MockGithubService, testRequestData) { users, _ ->
+        loadContributorsProgress(MockGithubService, testRequestData) { users, _, _ ->
             val expected = progressResults[index++]
             val time = currentTime - startTime
 
@@ -30,5 +32,10 @@ class Request6ProgressKtTest {
     @Test
     fun testProgress2() {
         testLoadContributorsProgress(::loadContributorsProgress, progressResults)
+    }
+
+    @Test
+    fun testLoadContributorsProgressError() {
+        testLoadContributorsProgressError(::loadContributorsProgress, expectedErrorResults, expectedError)
     }
 }

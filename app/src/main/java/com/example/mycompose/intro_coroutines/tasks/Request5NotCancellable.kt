@@ -5,10 +5,14 @@ import com.example.mycompose.intro_coroutines.contributors.*
 import kotlinx.coroutines.*
 
 @OptIn(DelicateCoroutinesApi::class)
-suspend fun loadContributorsNotCancellable(service: GitHubService, req: RequestData): List<User> {
+suspend fun loadContributorsNotCancellable(
+    service: GitHubService,
+    req: RequestData
+): Result<List<User>> {
     val repos = service
         .getOrgRepos(req.org)
         .also { logRepos(req, it) }
+        .also { if (!it.isSuccessful) return Result.failure(getLoadingReposError(req.org)) }
         .bodyList()
 
     val deferreds: List<Deferred<List<User>>> = repos.map { repo ->
@@ -23,5 +27,5 @@ suspend fun loadContributorsNotCancellable(service: GitHubService, req: RequestD
         }
     }
 
-    return deferreds.awaitAll().flatten().aggregate()
+    return Result.success(deferreds.awaitAll().flatten().aggregate())
 }

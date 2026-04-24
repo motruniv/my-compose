@@ -5,11 +5,17 @@ import com.example.mycompose.intro_coroutines.contributors.*
 suspend fun loadContributorsProgress(
     service: GitHubService,
     req: RequestData,
-    updateResults: suspend (List<User>, completed: Boolean) -> Unit
+    updateResults: suspend (List<User>, completed: Boolean, error: Throwable?) -> Unit
 ) {
     val repos = service
         .getOrgRepos(req.org)
         .also { logRepos(req, it) }
+        .also {
+            if (!it.isSuccessful) {
+                updateResults(emptyList(), true, getLoadingReposError(req.org))
+                return
+            }
+        }
         .bodyList()
 
     var allUsers = emptyList<User>()
@@ -20,6 +26,6 @@ suspend fun loadContributorsProgress(
             .bodyList()
 
         allUsers = (allUsers + users).aggregate()
-        updateResults(allUsers, index == repos.lastIndex)
+        updateResults(allUsers, index == repos.lastIndex, null)
     }
 }

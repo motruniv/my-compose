@@ -8,12 +8,16 @@ import kotlinx.coroutines.Job
  * Implementation of the Contributors interface for unit testing.
  */
 class ContributorsImpl(
-    override val job: Job = Job(),
+    override var job: Job = Job(),
     var variant: Variant = Variant.BLOCKING,
-    val onComplete: () -> Unit = {}
+    private val successfulLoading: Boolean = true,
+    val onComplete: ContributorsImpl.() -> Unit = {}
 ) : Contributors {
 
     override var loadingJob: Job? = null
+
+    var contributorsCount: Int = 0
+        private set
 
     override fun getSelectedVariant(): Variant {
         return getParams().variant
@@ -24,6 +28,7 @@ class ContributorsImpl(
 
     override fun updateContributors(users: List<User>) {
         prn("Contributors count: ${users.size}")
+        contributorsCount = users.size
     }
 
     override fun setLoadingStatus(text: String, iconRunning: Boolean) {
@@ -43,7 +48,8 @@ class ContributorsImpl(
 
     override fun getParams(): Params {
         checkParams()
-        return Params(PASSWORD, ORG, variant)
+        val password = if (successfulLoading) PASSWORD else ""
+        return Params(password, ORG, variant)
     }
 
     override fun getAppContext(): Context {
@@ -59,5 +65,6 @@ class ContributorsImpl(
     companion object {
         const val PASSWORD: String = ""
         const val ORG: String = "bumptech" // "kotlin"
+        const val CONTRIBUTORS_COUNT: Int = 317 // NOTEOF: This value may change
     }
 }

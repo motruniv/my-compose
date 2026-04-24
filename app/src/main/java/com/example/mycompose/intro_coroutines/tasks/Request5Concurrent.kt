@@ -4,10 +4,14 @@ import com.example.mycompose.common.core.log
 import com.example.mycompose.intro_coroutines.contributors.*
 import kotlinx.coroutines.*
 
-suspend fun loadContributorsConcurrent(service: GitHubService, req: RequestData): List<User> = coroutineScope {
+suspend fun loadContributorsConcurrent(
+    service: GitHubService,
+    req: RequestData
+): Result<List<User>> = coroutineScope loadCoroutine@{
     val repos = service
         .getOrgRepos(req.org)
         .also { logRepos(req, it) }
+        .also { if (!it.isSuccessful) return@loadCoroutine Result.failure(getLoadingReposError(req.org)) }
         .bodyList()
 
     val deferreds: List<Deferred<List<User>>> = repos.map { repo ->
@@ -22,5 +26,5 @@ suspend fun loadContributorsConcurrent(service: GitHubService, req: RequestData)
         }
     }
 
-    deferreds.awaitAll().flatten().aggregate()
+    Result.success(deferreds.awaitAll().flatten().aggregate())
 }

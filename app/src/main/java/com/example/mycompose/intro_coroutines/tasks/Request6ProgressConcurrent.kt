@@ -11,11 +11,17 @@ import kotlinx.coroutines.sync.withLock
 suspend fun loadContributorsProgressConcurrent(
     service: GitHubService,
     req: RequestData,
-    updateResults: suspend (List<User>, Boolean) -> Unit
-) = coroutineScope {
+    updateResults: suspend (List<User>, Boolean, Throwable?) -> Unit
+) = coroutineScope loadCoroutine@{
     val repos = service
         .getOrgRepos(req.org)
         .also { logRepos(req, it) }
+        .also {
+            if (!it.isSuccessful) {
+                updateResults(emptyList(), true, getLoadingReposError(req.org))
+                return@loadCoroutine
+            }
+        }
         .bodyList()
 
     var loadedRepos = 0
@@ -32,7 +38,7 @@ suspend fun loadContributorsProgressConcurrent(
             mutex.withLock {
                 loadedRepos++
                 allUsers = (allUsers + users).aggregate()
-                updateResults(allUsers, loadedRepos == repos.size)
+                updateResults(allUsers, loadedRepos == repos.size, null)
             }
         }
     }

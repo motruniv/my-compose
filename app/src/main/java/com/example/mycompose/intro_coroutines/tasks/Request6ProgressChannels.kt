@@ -8,17 +8,32 @@ import kotlinx.coroutines.channels.Channel
 /**
  * Show progress with concurrency using channel
  */
-@OptIn(DelicateCoroutinesApi::class)
 suspend fun loadContributorsProgressChannels(
     service: GitHubService,
     req: RequestData,
-    updateResults: suspend (List<User>, Boolean) -> Unit
+    updateResults: suspend (List<User>, Boolean, Throwable?) -> Unit
 ) = coroutineScope {
-    val repos = service
+    val reposResult = service
         .getOrgRepos(req.org)
         .also { logRepos(req, it) }
-        .bodyList()
+        .let {
+            if (it.isSuccessful) Result.success(it.bodyList())
+            else Result.failure(getLoadingReposError(req.org))
+        }
 
+    val allUsers = reposResult.getOrNull()?.let { loadUsers(service, req.org, it, updateResults) }
+        ?: emptyList()
+
+    updateResults(allUsers, true, reposResult.exceptionOrNull())
+}
+
+@OptIn(DelicateCoroutinesApi::class)
+private suspend fun loadUsers(
+    service: GitHubService,
+    owner: String,
+    repos: List<Repo>,
+    updateResults: suspend (List<User>, Boolean, Throwable?) -> Unit
+): List<User> = coroutineScope {
     val channel = Channel<List<User>>()
 
     launch {
@@ -26,7 +41,7 @@ suspend fun loadContributorsProgressChannels(
             repos.forEach { repo ->
                 launch {
                     val users = service
-                        .getRepoContributors(req.org, repo.name)
+                        .getRepoContributors(owner, repo.name)
                         .also { logUsers(repo, it) }
                         .bodyList()
 
@@ -44,9 +59,9 @@ suspend fun loadContributorsProgressChannels(
     while (!channel.isClosedForReceive) {
         channel.receiveCatching().getOrNull()?.let { receivedUsers ->
             allUsers = (allUsers + receivedUsers).aggregate()
-            updateResults(allUsers, false)
+            updateResults(allUsers, false, null)
         }
     }
 
-    updateResults(allUsers, true)
+    allUsers
 }
