@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -54,6 +55,7 @@ fun GitHubContributors(
     )
 ) {
     val contributorsUiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val focusManager = LocalFocusManager.current
 
     Surface(
         modifier = Modifier.fillMaxSize()
@@ -77,6 +79,10 @@ fun GitHubContributors(
                 value = contributorsUiState.password,
                 onValueChange = { viewModel.updatePassword(it) },
                 label = { Text(stringResource(R.string.personal_access_token)) },
+                isError = contributorsUiState.passwordHasErrors,
+                supportingText = if (contributorsUiState.passwordHasErrors) {
+                    { Text(stringResource(R.string.token_cannot_be_empty)) }
+                } else null
             )
 
             OutlinedTextField(
@@ -85,6 +91,10 @@ fun GitHubContributors(
                 value = contributorsUiState.org,
                 onValueChange = { viewModel.updateOrganization(it) },
                 label = { Text(stringResource(R.string.organization)) },
+                isError = contributorsUiState.orgHasErrors,
+                supportingText = if (contributorsUiState.orgHasErrors) {
+                    { Text(stringResource(R.string.organization_cannot_be_blank)) }
+                } else null
             )
 
             SimpleSpinner(
@@ -97,8 +107,11 @@ fun GitHubContributors(
 
             Row {
                 Button(
-                    enabled = contributorsUiState.newLoadingEnabled,
-                    onClick = { viewModel.onLoadContributorsRequest() }
+                    enabled = with(contributorsUiState) { newLoadingEnabled && correctInput },
+                    onClick = {
+                        focusManager.clearFocus()
+                        viewModel.onLoadContributorsRequest()
+                    }
                 ) {
                     Text(stringResource(R.string.load_contributors))
                 }

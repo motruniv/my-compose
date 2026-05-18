@@ -29,11 +29,20 @@ data class GitHubContributorsState(
     val cancellationEnabled: Boolean = false,
     val showLoadingProgress: Boolean = false,
     val loadingStatus: String = ""
-)
+) {
+    val passwordHasErrors: Boolean
+        get() = password.isEmpty()
 
-private fun getParamsFromState(state: GitHubContributorsState) : Params = Params(
+    val orgHasErrors: Boolean
+        get() = org.isBlank()
+
+    val correctInput: Boolean
+        get() = !passwordHasErrors && !orgHasErrors
+}
+
+private fun getParamsFromState(state: GitHubContributorsState): Params = Params(
     password = state.password,
-    org = state.org,
+    org = state.org.trim(),
     variant = state.variant
 )
 
@@ -63,7 +72,7 @@ open class GitHubContributorsViewModel(application: Application) : AndroidViewMo
 
     //region Selected variant
 
-    fun getAllVariants() : List<Variant> {
+    fun getAllVariants(): List<Variant> {
         return Variant.entries
     }
 

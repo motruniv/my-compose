@@ -3,7 +3,9 @@
 
     <string name="github_contributors">GitHub Contributors</string>
     <string name="personal_access_token">Personal Access Token</string>
+    <string name="token_cannot_be_empty">Token cannot be empty</string>
     <string name="organization">Organization</string>
+    <string name="organization_cannot_be_blank">Organization cannot be blank</string>
     <string name="variant">Variant</string>
     <string name="load_contributors">Load contributors</string>
     <string name="login">Login</string>
