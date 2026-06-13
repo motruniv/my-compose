@@ -6,6 +6,10 @@ import org.slf4j.LoggerFactory
 
 val testLogger: Logger = LoggerFactory.getLogger(UNIT_TEST_TAG)
 
+fun prnt(msg: Any?) {
+    testLogger.trace(msg?.toString())
+}
+
 fun prn(msg: Any?) {
     testLogger.info(msg?.toString())
 }
