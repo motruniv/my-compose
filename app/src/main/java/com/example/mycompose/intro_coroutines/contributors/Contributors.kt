@@ -17,10 +17,11 @@ enum class Variant {
     CALLBACKS,        // Request3Callbacks
     SUSPEND,          // Request4Coroutine
     CONCURRENT,       // Request5Concurrent
-    NOT_CANCELLABLE,  // Request6NotCancellable
-    PROGRESS,         // Request6Progress
-    PROGRESS_CONCURRENT, // Request6ProgressConcurrent
-    PROGRESS_CHANNELS,   // Request6ProgressChannels
+    NOT_CANCELLABLE,  // Request5NotCancellable
+    PROGRESS,              // Request6Progress
+    PROGRESS_CONCURRENT,   // Request6ProgressConcurrent
+    PROGRESS_CHANNELS,     // Request6ProgressChannels
+    PROGRESS_CHANNEL_FLOW, // Request6ProgressChannelFlow
     CHANNELS;         // Request7Channels
 
     companion object {
@@ -139,6 +140,13 @@ interface Contributors: CoroutineScope {
             PROGRESS_CHANNELS -> { // Showing progress with concurrency using channel
                 launch(Dispatchers.Default) {
                     loadContributorsProgressChannels(service, req) { users, completed, error ->
+                        updateResults(users, startTime, completed, error)
+                    }
+                }.setUpCancellation()
+            }
+            PROGRESS_CHANNEL_FLOW -> { // Showing progress with concurrency using channelFlow()
+                launch(Dispatchers.Default) {
+                    loadContributorsProgressChannelFlow(service, req) { users, completed, error ->
                         updateResults(users, startTime, completed, error)
                     }
                 }.setUpCancellation()

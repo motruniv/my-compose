@@ -5,6 +5,7 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -110,5 +111,22 @@ class ChannelTest {
             val receivedMessage = channel.receiveCatching().getOrNull()
             receivedMessage?.let { prn("Received: $it") }
         }
+    }
+
+    @Test
+    fun testReceivingElementsFromChannelFlow() = runTest {
+        val flow = channelFlow {
+            (1..3).forEach {
+                launch {
+                    delay(it * 1000L)
+                    val message = "Task $it"
+                    send(message)
+                    prn("Sent: $message")
+                }
+            }
+        }
+
+        flow.collect { prn("Received: $it") }
+        prn("All tasks completed")
     }
 }

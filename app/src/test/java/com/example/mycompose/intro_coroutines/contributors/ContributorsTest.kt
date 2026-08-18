@@ -131,6 +131,13 @@ class ContributorsTest(
     }
 
     @Test
+    fun testLoadProgressChannelFlow() {
+        prn("Start testLoadProgressChannelFlow()")
+        testLoadContributors(Variant.PROGRESS_CHANNEL_FLOW)
+        prn("Finish testLoadProgressChannelFlow()")
+    }
+
+    @Test
     fun testLoadChannels() {
         prn("Start testLoadChannels()")
         testLoadContributors(Variant.CHANNELS)

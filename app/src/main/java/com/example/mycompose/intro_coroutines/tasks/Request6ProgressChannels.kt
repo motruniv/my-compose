@@ -13,13 +13,7 @@ suspend fun loadContributorsProgressChannels(
     req: RequestData,
     updateResults: suspend (List<User>, Boolean, Throwable?) -> Unit
 ) = coroutineScope {
-    val reposResult = service
-        .getOrgRepos(req.org)
-        .also { logRepos(req, it) }
-        .let {
-            if (it.isSuccessful) Result.success(it.bodyList())
-            else Result.failure(getLoadingReposError(req.org))
-        }
+    val reposResult = loadRepos(service, req)
 
     val allUsers = reposResult.getOrNull()?.let { loadUsers(service, req.org, it, updateResults) }
         ?: emptyList()
