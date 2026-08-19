@@ -3,6 +3,7 @@ package com.example.mycompose.intro_coroutines.ui
 import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.mycompose.R
 import com.example.mycompose.common.core.log
 import com.example.mycompose.common.core.logt
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 
 data class GitHubContributorsState(
     val password: String = "",
@@ -48,7 +50,7 @@ private fun getParamsFromState(state: GitHubContributorsState): Params = Params(
 
 open class GitHubContributorsViewModel(application: Application) : AndroidViewModel(application), Contributors {
 
-    override val job: Job = Job()
+    override val job: Job = Job(viewModelScope.coroutineContext.job)
     override var loadingJob: Job? = null
 
     private val _uiState = MutableStateFlow(GitHubContributorsState())
