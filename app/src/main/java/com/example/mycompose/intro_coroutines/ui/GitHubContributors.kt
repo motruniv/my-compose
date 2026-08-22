@@ -64,7 +64,6 @@ fun GitHubContributors(
     }
 
     val contributorsUiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val focusManager = LocalFocusManager.current
 
     Surface(
         modifier = Modifier.fillMaxSize()
@@ -72,83 +71,13 @@ fun GitHubContributors(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            val inputFieldModifier = Modifier.width(dimensionResource(R.dimen.min_text_field_width))
-
-            Text(
-                text = stringResource(R.string.github_contributors),
-                fontWeight = FontWeight.Bold
-            )
-
-            ColumnSpacer(4.dp)
-
-            OutlinedTextField(
-                modifier = inputFieldModifier,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
-                visualTransformation = PasswordVisualTransformation(),
-                value = contributorsUiState.password,
-                onValueChange = { viewModel.updatePassword(it) },
-                label = { Text(stringResource(R.string.personal_access_token)) },
-                isError = contributorsUiState.passwordHasErrors,
-                supportingText = if (contributorsUiState.passwordHasErrors) {
-                    { Text(stringResource(R.string.token_cannot_be_empty)) }
-                } else null
-            )
-
-            OutlinedTextField(
-                modifier = inputFieldModifier,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                value = contributorsUiState.org,
-                onValueChange = { viewModel.updateOrganization(it) },
-                label = { Text(stringResource(R.string.organization)) },
-                isError = contributorsUiState.orgHasErrors,
-                supportingText = if (contributorsUiState.orgHasErrors) {
-                    { Text(stringResource(R.string.organization_cannot_be_blank)) }
-                } else null
-            )
-
-            SimpleSpinner(
-                inputFieldModifier,
-                viewModel.getVariantSpinnerUiState(),
-                viewModel.getVariantSpinnerUiEvents()
-            )
-
+            DataInput(viewModel)
             ColumnSpacer()
 
-            Row {
-                Button(
-                    enabled = with(contributorsUiState) { newLoadingEnabled && correctInput },
-                    onClick = {
-                        focusManager.clearFocus()
-                        viewModel.onLoadContributorsRequest()
-                    }
-                ) {
-                    Text(stringResource(R.string.load_contributors))
-                }
-
-                RowSpacer()
-
-                OutlinedButton(
-                    enabled = contributorsUiState.cancellationEnabled,
-                    onClick = { viewModel.onCancelLoading() }
-                ) {
-                    Text(stringResource(R.string.cancel))
-                }
-            }
-
-            ColumnSpacer()
-
-            Row {
-                if (contributorsUiState.showLoadingProgress) {
-                    CircularProgressIndicator(
-                        modifier = Modifier
-                            .padding(vertical = dimensionResource(R.dimen.padding_small_x))
-                            .size(dimensionResource(R.dimen.image_size_small_x))
-                    )
-                }
-
-                RowSpacer()
-                Text(contributorsUiState.loadingStatus)
-            }
+            LoadingStatus(
+                contributorsUiState.showLoadingProgress,
+                contributorsUiState.loadingStatus
+            )
 
             LoadingResults(
                 contributorsUiState.usedVariant,
@@ -156,6 +85,90 @@ fun GitHubContributors(
                 Modifier.width(dimensionResource(R.dimen.min_text_field_width))
             )
         }
+    }
+}
+
+@Composable
+private fun DataInput(viewModel: GitHubContributorsViewModel) {
+    val contributorsUiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val focusManager = LocalFocusManager.current
+    val inputFieldModifier = Modifier.width(dimensionResource(R.dimen.min_text_field_width))
+
+    Text(
+        text = stringResource(R.string.github_contributors),
+        fontWeight = FontWeight.Bold
+    )
+
+    ColumnSpacer(4.dp)
+
+    OutlinedTextField(
+        modifier = inputFieldModifier,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
+        visualTransformation = PasswordVisualTransformation(),
+        value = contributorsUiState.password,
+        onValueChange = { viewModel.updatePassword(it) },
+        label = { Text(stringResource(R.string.personal_access_token)) },
+        isError = contributorsUiState.passwordHasErrors,
+        supportingText = if (contributorsUiState.passwordHasErrors) {
+            { Text(stringResource(R.string.token_cannot_be_empty)) }
+        } else null
+    )
+
+    OutlinedTextField(
+        modifier = inputFieldModifier,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+        value = contributorsUiState.org,
+        onValueChange = { viewModel.updateOrganization(it) },
+        label = { Text(stringResource(R.string.organization)) },
+        isError = contributorsUiState.orgHasErrors,
+        supportingText = if (contributorsUiState.orgHasErrors) {
+            { Text(stringResource(R.string.organization_cannot_be_blank)) }
+        } else null
+    )
+
+    SimpleSpinner(
+        inputFieldModifier,
+        viewModel.getVariantSpinnerUiState(),
+        viewModel.getVariantSpinnerUiEvents()
+    )
+
+    ColumnSpacer()
+
+    Row {
+        Button(
+            enabled = with(contributorsUiState) { newLoadingEnabled && correctInput },
+            onClick = {
+                focusManager.clearFocus()
+                viewModel.onLoadContributorsRequest()
+            }
+        ) {
+            Text(stringResource(R.string.load_contributors))
+        }
+
+        RowSpacer()
+
+        OutlinedButton(
+            enabled = contributorsUiState.cancellationEnabled,
+            onClick = { viewModel.onCancelLoading() }
+        ) {
+            Text(stringResource(R.string.cancel))
+        }
+    }
+}
+
+@Composable
+fun LoadingStatus(showLoadingProgress: Boolean, loadingStatus: String) {
+    Row {
+        if (showLoadingProgress) {
+            CircularProgressIndicator(
+                modifier = Modifier
+                    .padding(vertical = dimensionResource(R.dimen.padding_small_x))
+                    .size(dimensionResource(R.dimen.image_size_small_x))
+            )
+        }
+
+        RowSpacer()
+        Text(loadingStatus)
     }
 }
 
