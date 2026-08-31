@@ -196,6 +196,7 @@ interface Contributors: CoroutineScope {
         updateLoadingStatus(loadingStatus, startTime, error)
         if (completed) {
             setActionsStatus(newLoadingEnabled = true)
+            onFinishLoading(error)
         }
     }
 
@@ -262,6 +263,8 @@ interface Contributors: CoroutineScope {
     fun setActionsStatus(newLoadingEnabled: Boolean, cancellationEnabled: Boolean = false)
 
     fun addOnWindowClosingListener(listener: () -> Unit) // CLEARUP: is it necessary?
+
+    fun onFinishLoading(error: Throwable? = null) {}
 
     fun setParams(params: Params)
 

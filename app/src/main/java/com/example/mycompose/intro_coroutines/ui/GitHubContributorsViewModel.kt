@@ -15,11 +15,15 @@ import com.example.mycompose.intro_coroutines.contributors.Params
 import com.example.mycompose.intro_coroutines.contributors.User
 import com.example.mycompose.intro_coroutines.contributors.Variant
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 
 data class GitHubContributorsState(
     val password: String = "",
@@ -48,6 +52,11 @@ private fun getParamsFromState(state: GitHubContributorsState): Params = Params(
     variant = state.variant
 )
 
+sealed interface GitHubContributorsUiEvent {
+    data class ShowToast(val message: String) : GitHubContributorsUiEvent
+    data object CloseDataInput : GitHubContributorsUiEvent
+}
+
 open class GitHubContributorsViewModel(application: Application) : AndroidViewModel(application), Contributors {
 
     override val job: Job = Job(viewModelScope.coroutineContext.job)
@@ -55,6 +64,12 @@ open class GitHubContributorsViewModel(application: Application) : AndroidViewMo
 
     private val _uiState = MutableStateFlow(GitHubContributorsState())
     val uiState: StateFlow<GitHubContributorsState> = _uiState.asStateFlow()
+
+    private val _uiEvent = MutableSharedFlow<GitHubContributorsUiEvent>(
+        replay = 0,
+        extraBufferCapacity = 1
+    )
+    val uiEvent: SharedFlow<GitHubContributorsUiEvent> = _uiEvent.asSharedFlow()
 
     init {
         init()
@@ -136,6 +151,17 @@ open class GitHubContributorsViewModel(application: Application) : AndroidViewMo
 
     override fun addOnWindowClosingListener(listener: () -> Unit) {
 //        TODO("Not yet implemented")
+    }
+
+    override fun onFinishLoading(error: Throwable?) {
+        viewModelScope.launch {
+            if (error != null) {
+                _uiEvent.emit(GitHubContributorsUiEvent.ShowToast("Loading completed with error"))
+            } else {
+                _uiEvent.emit(GitHubContributorsUiEvent.ShowToast("Loading completed successfully"))
+                _uiEvent.emit(GitHubContributorsUiEvent.CloseDataInput)
+            }
+        }
     }
 
     override fun setParams(params: Params) {
