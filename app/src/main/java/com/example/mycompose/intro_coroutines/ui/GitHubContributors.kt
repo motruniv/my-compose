@@ -98,6 +98,7 @@ fun GitHubContributors(
     BottomSheetScaffold(
         modifier = modifier.fillMaxSize(),
         scaffoldState = bottomSheetScaffoldState,
+        sheetPeekHeight = 40.dp,
         sheetContent = {
             DataInput(viewModel = viewModel)
             ColumnSpacer()
