@@ -205,7 +205,9 @@ class LearningMockKTest {
         val org = "MyOrg"
 
         prn("Original error: ${getLoadingReposError(org)}")
+
         mockkStatic(classFile)
+        every { getLoadingReposError(any()) } returns Throwable("test error")
 
         prn("Mocked error: ${getLoadingReposError(org)}")
         val unexpectedError = getUnexpectedError()

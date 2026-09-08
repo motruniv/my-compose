@@ -21,10 +21,10 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.junit.runners.Parameterized
+import org.robolectric.ParameterizedRobolectricTestRunner
 
 @SuppressLint("IgnoreWithoutReason")
-@RunWith(Parameterized::class)
+@RunWith(ParameterizedRobolectricTestRunner::class)
 class ContributorsTest(
     private val successfulLoading: Boolean,
     private val expectedContributorsCount: Int
@@ -32,7 +32,7 @@ class ContributorsTest(
 
     companion object {
         @JvmStatic
-        @Parameterized.Parameters(name = "successfulLoading: {0}")
+        @ParameterizedRobolectricTestRunner.Parameters(name = "successfulLoading: {0}")
         fun data(): Collection<Array<Any>> {
             return listOf(
                 arrayOf(true, ContributorsImpl.CONTRIBUTORS_COUNT),

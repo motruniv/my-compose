@@ -77,4 +77,28 @@ class QuickTest {
             assertThat(this@myFun === thisInMyFun).isTrue()
         }
     }
+
+    @Test
+    fun testApply() {
+        val list = mutableListOf(1, 2, 3)
+        prn("Old list = $list")
+
+        list.apply {
+            add(4)
+        }
+
+        prn("New list = $list")
+    }
+
+    @Test
+    fun testAlso() {
+        val list = mutableListOf(1, 2, 3)
+        prn("Old list = $list")
+
+        list.also {
+            it.add(4)
+        }
+
+        prn("New list = $list")
+    }
 }
