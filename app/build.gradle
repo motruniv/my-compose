@@ -148,7 +148,7 @@ dependencies {
 
     // Animation
     // Dot Lottie Android: https://github.com/LottieFiles/dotlottie-android
-    implementation("com.github.LottieFiles:dotlottie-android:0.3.0")
+    implementation("com.github.LottieFiles:dotlottie-android:0.13.7")
 
     // AdMob
     implementation("com.google.android.gms:play-services-ads:22.2.0")
