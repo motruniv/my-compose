@@ -1,7 +1,7 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 buildscript {
     ext {
-        kotlin_version = '2.0.20'
+        kotlin_version = '2.1.0'
         lifecycle_version = '2.7.0'
         nav_version = '2.6.0' // June 7, 2023 - See https://developer.android.com/jetpack/androidx/releases/navigation#2.6.0 for details
         compose_version = '1.4.3' // Use compose_bom_version instead
@@ -9,9 +9,13 @@ buildscript {
         compose_material3_version = '1.4.0'
         compose_compiler_version = '1.4.1' // See https://developer.android.com/jetpack/androidx/releases/compose-kotlin for details
         coroutines_version = '1.5.1' // '1.10.2' version causes some issues
+        nav3_core_version = "1.1.7"
+        lifecycle_viewmodel_nav3_version = "2.12.0-alpha02"
+        material3_adaptive_nav3_version = "1.4.0-alpha01"
+        kotlinx_serialization_core_version = "1.9.0"
         retrofit_version = '2.11.0'
         coil_version = '2.7.0'
-        room_version = '2.6.1'
+        room_version = '2.8.5'
         datastore_version = '1.0.0'
         protobuf_version = '3.18.0'
         work_version = '2.9.0'
