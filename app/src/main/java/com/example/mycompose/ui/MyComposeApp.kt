@@ -5,8 +5,10 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSerializable
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.mycompose.common.core.log
 import com.example.mycompose.common.ui.utils.ThemedPreviews
@@ -30,6 +32,10 @@ fun MyComposeNavDisplay(backStack: NavBackStack<SelectedApp>) {
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(), // Add the default decorators for managing scenes and saving state
+            rememberViewModelStoreNavEntryDecorator() // Add the view model store decorator
+        ),
         entryProvider = { key ->
             when (key) {
                 SelectedApp.NotSelected -> NavEntry(key) {}
