@@ -43,30 +43,29 @@ import kotlinx.coroutines.launch
 @Composable
 fun DrawerMenu(
     initialDrawerValue: DrawerValue = DrawerValue.Closed,
-    selectedApp: MutableState<SelectedApp> = mutableStateOf(SelectedApp.NotSelected),
+    selectedApp: SelectedApp = SelectedApp.NotSelected,
     onSelectedAppChange: (SelectedApp) -> Unit = {},
     content: @Composable (PaddingValues) -> Unit = {}
 ) {
     val drawerState = rememberDrawerState(initialValue = initialDrawerValue)
     val coroutineScope = rememberCoroutineScope()
 
-    val topAppBarTitleRes = if (selectedApp.value == SelectedApp.NotSelected) {
+    val topAppBarTitleRes = if (selectedApp == SelectedApp.NotSelected) {
         R.string.app_name
     } else {
-        selectedApp.value.appNameRes
+        selectedApp.appNameRes
     }
 
     @Composable
     fun DrawerMenuItem(selectedAppValue: SelectedApp) {
         val onDrawerItemClick = {
-            selectedApp.value = selectedAppValue
             onSelectedAppChange(selectedAppValue)
             coroutineScope.launch { drawerState.close() }
         }
 
         NavigationDrawerItem(
             label = { Text(stringResource(selectedAppValue.appNameRes)) },
-            selected = selectedApp.value == selectedAppValue,
+            selected = selectedApp == selectedAppValue,
             onClick = { onDrawerItemClick() },
             // Don't change the background for the selected item.
             // Change the icon and text colors for the selected item as needed.
@@ -136,7 +135,7 @@ open class DrawerMenuPreviewParameterProvider : PreviewParameterProvider<@Compos
         { DrawerMenu(DrawerValue.Closed) },
         { DrawerMenu(DrawerValue.Open) },
         {
-            val selectedApp = mutableStateOf(SelectedApp.ComponentResearchApp)
+            val selectedApp = SelectedApp.ComponentResearchApp
             DrawerMenu(DrawerValue.Open, selectedApp) { }
         }
     )

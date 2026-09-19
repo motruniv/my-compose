@@ -55,7 +55,7 @@ fun MyComposeApp(initialDrawerValue: DrawerValue = DrawerValue.Closed) {
 
     DrawerMenu(
         initialDrawerValue,
-        mutableStateOf(selectedApp), // FIXME: Don't use mutableStateOf() here
+        selectedApp,
         onSelectedAppChange = { selectedApp -> backStack.add(selectedApp) }
     ) {
         MyComposeNavDisplay(backStack)
