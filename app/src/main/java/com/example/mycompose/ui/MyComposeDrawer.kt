@@ -44,6 +44,7 @@ import kotlinx.coroutines.launch
 fun DrawerMenu(
     initialDrawerValue: DrawerValue = DrawerValue.Closed,
     selectedApp: MutableState<SelectedApp> = mutableStateOf(SelectedApp.NotSelected),
+    onSelectedAppChange: (SelectedApp) -> Unit = {},
     content: @Composable (PaddingValues) -> Unit = {}
 ) {
     val drawerState = rememberDrawerState(initialValue = initialDrawerValue)
@@ -59,6 +60,7 @@ fun DrawerMenu(
     fun DrawerMenuItem(selectedAppValue: SelectedApp) {
         val onDrawerItemClick = {
             selectedApp.value = selectedAppValue
+            onSelectedAppChange(selectedAppValue)
             coroutineScope.launch { drawerState.close() }
         }
 
