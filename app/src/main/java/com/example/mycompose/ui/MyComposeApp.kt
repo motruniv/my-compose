@@ -3,13 +3,16 @@ package com.example.mycompose.ui
 import android.annotation.SuppressLint
 import androidx.compose.material3.DrawerValue
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSerializable
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.example.mycompose.R
+import com.example.mycompose.android_snippets._plus.CodeSnippetScreen
+import com.example.mycompose.android_snippets.navigation3.scenes.material.MaterialScenesSnippets
 import com.example.mycompose.common.core.log
 import com.example.mycompose.common.ui.utils.ThemedPreviews
 import com.example.mycompose.component_research.ui.ComponentResearchApp
@@ -39,6 +42,11 @@ fun MyComposeNavDisplay(backStack: NavBackStack<SelectedApp>) {
         entryProvider = { key ->
             when (key) {
                 SelectedApp.NotSelected -> NavEntry(key) {}
+                SelectedApp.ListDetailMaterialSceneSnippet -> NavEntry(key) {
+                    CodeSnippetScreen(title = stringResource(R.string.list_detail_material_scene)) {
+                        MaterialScenesSnippets()
+                    }
+                }
                 SelectedApp.ComponentResearchApp -> NavEntry(key) { ComponentResearchApp() }
                 SelectedApp.IntroCoroutinesApp -> NavEntry(key) { IntroCoroutinesApp() }
             }
