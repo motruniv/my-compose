@@ -1,7 +1,6 @@
 package com.example.mycompose.android_snippets._plus
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -9,9 +8,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.dimensionResource
-import com.example.mycompose.R
 import com.example.mycompose.common.ui.utils.ThemedPreviews
+import com.example.mycompose.common.ui.utils.standardPadding
 import com.example.mycompose.ui.app_theme.MyComposeTheme
 
 @Composable
@@ -26,11 +24,7 @@ fun CodeSnippetScreen(
         Surface(
             modifier
                 .fillMaxSize()
-                .padding(
-                    top = contentPadding.calculateTopPadding(),
-                    bottom = contentPadding.calculateBottomPadding()
-                )
-                .padding(horizontal = dimensionResource(R.dimen.padding_small))
+                .standardPadding(contentPadding)
         ) {
             content()
         }
