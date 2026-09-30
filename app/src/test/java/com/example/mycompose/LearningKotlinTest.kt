@@ -159,7 +159,7 @@ class LearningKotlinTest {
         var name = _name // NOTEOF: here the set() method is not used yet
             get() = "The Legendary $field"
             set(value) {
-                field = value.toLowerCase().reversed().capitalize()
+                field = value.lowercase().reversed().capitalize()
             }
 
         init {
