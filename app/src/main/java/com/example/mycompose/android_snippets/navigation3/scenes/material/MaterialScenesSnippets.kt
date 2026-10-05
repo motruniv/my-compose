@@ -1,5 +1,6 @@
 package com.example.mycompose.android_snippets.navigation3.scenes.material
 
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,50 +47,53 @@ fun MaterialScenesSnippets() {
     val backStack = rememberNavBackStack(ProductList)
     val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
 
-    NavDisplay(
-        backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
-        sceneStrategies = listOf(listDetailStrategy),
-        sceneDecoratorStrategies = listOf(CustomSceneDecoratorStrategy()),
-        entryProvider = entryProvider {
-            entry<ProductList>(
-                metadata = ListDetailSceneStrategy.listPane(
-                    detailPlaceholder = {
-                        ContentYellow("Choose a product from the list")
-                    }
-                )
-            ) {
-                ContentRed("Welcome to Nav3") {
-                    Button(onClick = {
-                        backStack.add(ProductDetail("ABC"))
-                    }) {
-                        Text("View product")
-                    }
-                }
-            }
-
-            entry<ProductDetail>(
-                metadata = ListDetailSceneStrategy.detailPane()
-            ) { product ->
-                ContentBlue("Product ${product.id}") {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    SharedTransitionLayout {
+        NavDisplay(
+            backStack = backStack,
+            onBack = { backStack.removeLastOrNull() },
+            sceneStrategies = listOf(listDetailStrategy),
+            sceneDecoratorStrategies = listOf(CustomSceneDecoratorStrategy()),
+            sharedTransitionScope = this,
+            entryProvider = entryProvider {
+                entry<ProductList>(
+                    metadata = ListDetailSceneStrategy.listPane(
+                        detailPlaceholder = {
+                            ContentYellow("Choose a product from the list")
+                        }
+                    )
+                ) {
+                    ContentRed("Welcome to Nav3") {
                         Button(onClick = {
-                            backStack.add(Profile)
+                            backStack.add(ProductDetail("ABC"))
                         }) {
-                            Text("View profile")
+                            Text("View product")
                         }
                     }
                 }
-            }
 
-            entry<Profile>(
-                metadata = ListDetailSceneStrategy.extraPane()
-                    .plus(CustomSceneDecoratorStrategy.borderDecorator())
-            ) {
-                ContentGreen("Profile")
+                entry<ProductDetail>(
+                    metadata = ListDetailSceneStrategy.detailPane()
+                ) { product ->
+                    ContentBlue("Product ${product.id}") {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Button(onClick = {
+                                backStack.add(Profile)
+                            }) {
+                                Text("View profile")
+                            }
+                        }
+                    }
+                }
+
+                entry<Profile>(
+                    metadata = ListDetailSceneStrategy.extraPane()
+                        .plus(CustomSceneDecoratorStrategy.borderDecorator())
+                ) {
+                    ContentGreen("Profile")
+                }
             }
-        }
-    )
+        )
+    }
 }
 
 class CustomSceneDecoratorStrategy<T : Any> : SceneDecoratorStrategy<T> {

@@ -106,6 +106,7 @@ dependencies {
     implementation "androidx.compose.material3:material3:$compose_material3_version"
     implementation "androidx.compose.material3:material3-window-size-class"
     implementation 'androidx.compose.material3:material3-android'
+    implementation 'androidx.compose.animation:animation:1.12.1'
 
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:$lifecycle_version"
     implementation "androidx.lifecycle:lifecycle-runtime-compose:$lifecycle_version"
