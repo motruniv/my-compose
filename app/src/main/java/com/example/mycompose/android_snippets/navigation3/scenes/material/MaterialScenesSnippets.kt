@@ -16,15 +16,18 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.NavMetadataKey
 import androidx.navigation3.runtime.contains
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.metadata
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneDecoratorStrategy
 import androidx.navigation3.scene.SceneDecoratorStrategyScope
@@ -33,6 +36,7 @@ import com.example.mycompose.android_snippets.navigation3.ContentBlue
 import com.example.mycompose.android_snippets.navigation3.ContentGreen
 import com.example.mycompose.android_snippets.navigation3.ContentRed
 import com.example.mycompose.android_snippets.navigation3.ContentYellow
+import com.example.mycompose.common.core.logt
 import com.example.mycompose.common.ui.utils.ThemedPreviews
 import com.example.mycompose.ui.app_theme.MyComposeTheme
 import kotlinx.serialization.Serializable
@@ -50,6 +54,8 @@ data object Profile : NavKey
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun MaterialScenesSnippets() {
     val backStack = rememberNavBackStack(ProductList)
+    val saveableStateDecorator = rememberSaveableStateHolderNavEntryDecorator<NavKey>()
+    val loggingDecorator = remember { LoggingNavEntryDecorator<NavKey>() }
     val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
 
     val enterAnim = slideInHorizontally(initialOffsetX = { it }) + fadeIn()
@@ -62,6 +68,10 @@ fun MaterialScenesSnippets() {
         NavDisplay(
             backStack = backStack,
             onBack = { backStack.removeLastOrNull() },
+            entryDecorators = listOf(
+                saveableStateDecorator,
+                loggingDecorator
+            ),
             sceneStrategies = listOf(listDetailStrategy),
             sceneDecoratorStrategies = listOf(CustomSceneDecoratorStrategy()),
             sharedTransitionScope = this,
@@ -109,6 +119,14 @@ fun MaterialScenesSnippets() {
         )
     }
 }
+
+class LoggingNavEntryDecorator<T : Any> : NavEntryDecorator<T>(
+    decorate = { entry ->
+        logt("LoggingNavEntryDecorator: entry with ${entry.contentKey} entered composition and was decorated")
+        entry.Content()
+    },
+    onPop = { contentKey -> logt("LoggingNavEntryDecorator: entry with $contentKey was popped") }
+)
 
 class CustomSceneDecoratorStrategy<T : Any> : SceneDecoratorStrategy<T> {
 
