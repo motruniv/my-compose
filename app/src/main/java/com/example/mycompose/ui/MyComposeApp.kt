@@ -1,6 +1,11 @@
 package com.example.mycompose.ui
 
 import android.annotation.SuppressLint
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.material3.DrawerValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSerializable
@@ -8,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.metadata
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.mycompose.R
@@ -42,7 +48,20 @@ fun MyComposeNavDisplay(backStack: NavBackStack<SelectedApp>) {
         entryProvider = { key ->
             when (key) {
                 SelectedApp.NotSelected -> NavEntry(key) {}
-                SelectedApp.ListDetailMaterialSceneSnippet -> NavEntry(key) {
+                SelectedApp.ListDetailMaterialSceneSnippet -> NavEntry(
+                    key,
+                    metadata = metadata {
+                        put(NavDisplay.TransitionKey) {
+                            slideInHorizontally(initialOffsetX = { it }) togetherWith ExitTransition.KeepUntilTransitionsFinished
+                        }
+                        put(NavDisplay.PopTransitionKey) {
+                            EnterTransition.None togetherWith slideOutHorizontally(targetOffsetX = { it })
+                        }
+                        put(NavDisplay.PredictivePopTransitionKey) {
+                            EnterTransition.None togetherWith slideOutHorizontally(targetOffsetX = { it })
+                        }
+                    }
+                ) {
                     CodeSnippetScreen(title = stringResource(R.string.list_detail_material_scene)) {
                         MaterialScenesSnippets()
                     }

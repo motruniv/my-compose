@@ -1,6 +1,11 @@
 package com.example.mycompose.android_snippets.navigation3.scenes.material
 
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +52,12 @@ fun MaterialScenesSnippets() {
     val backStack = rememberNavBackStack(ProductList)
     val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
 
+    val enterAnim = slideInHorizontally(initialOffsetX = { it }) + fadeIn()
+    val exitAnim = slideOutHorizontally(targetOffsetX = { -it }) + fadeOut()
+
+    val popEnterAnim = slideInHorizontally(initialOffsetX = { -it }) + fadeIn()
+    val popExitAnim = slideOutHorizontally(targetOffsetX = { it }) + fadeOut()
+
     SharedTransitionLayout {
         NavDisplay(
             backStack = backStack,
@@ -54,6 +65,9 @@ fun MaterialScenesSnippets() {
             sceneStrategies = listOf(listDetailStrategy),
             sceneDecoratorStrategies = listOf(CustomSceneDecoratorStrategy()),
             sharedTransitionScope = this,
+            transitionSpec = { enterAnim togetherWith exitAnim },
+            popTransitionSpec = { popEnterAnim togetherWith popExitAnim },
+            predictivePopTransitionSpec = { popEnterAnim togetherWith popExitAnim },
             entryProvider = entryProvider {
                 entry<ProductList>(
                     metadata = ListDetailSceneStrategy.listPane(
