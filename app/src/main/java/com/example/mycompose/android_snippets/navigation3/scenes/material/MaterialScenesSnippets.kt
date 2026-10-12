@@ -1,5 +1,6 @@
 package com.example.mycompose.android_snippets.navigation3.scenes.material
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -9,17 +10,24 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.NavMetadataKey
@@ -28,6 +36,9 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.metadata
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.runtime.result.LocalResultEventBus
+import androidx.navigation3.runtime.result.ResultEffect
+import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneDecoratorStrategy
 import androidx.navigation3.scene.SceneDecoratorStrategyScope
@@ -38,6 +49,7 @@ import com.example.mycompose.android_snippets.navigation3.ContentRed
 import com.example.mycompose.android_snippets.navigation3.ContentYellow
 import com.example.mycompose.common.core.logt
 import com.example.mycompose.common.ui.utils.ThemedPreviews
+import com.example.mycompose.component_research.ui.home_screen.ColumnSpacer
 import com.example.mycompose.ui.app_theme.MyComposeTheme
 import kotlinx.serialization.Serializable
 
@@ -48,7 +60,7 @@ object ProductList : NavKey
 data class ProductDetail(val id: String) : NavKey
 
 @Serializable
-data object Profile : NavKey
+data class Profile(val name: String) : NavKey
 
 @Composable
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
@@ -70,7 +82,8 @@ fun MaterialScenesSnippets() {
             onBack = { backStack.removeLastOrNull() },
             entryDecorators = listOf(
                 saveableStateDecorator,
-                loggingDecorator
+                loggingDecorator,
+                rememberResultEventBusNavEntryDecorator()
             ),
             sceneStrategies = listOf(listDetailStrategy),
             sceneDecoratorStrategies = listOf(CustomSceneDecoratorStrategy()),
@@ -98,25 +111,93 @@ fun MaterialScenesSnippets() {
                 entry<ProductDetail>(
                     metadata = ListDetailSceneStrategy.detailPane()
                 ) { product ->
-                    ContentBlue("Product ${product.id}") {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Button(onClick = {
-                                backStack.add(Profile)
-                            }) {
-                                Text("View profile")
-                            }
-                        }
+                    val viewModel: MaterialScenesSnippetsViewModel = viewModel()
+
+                    ResultEffect<Profile> { profile ->
+                        viewModel.updateProfile(profile)
                     }
+
+                    ProductDetailScreen(
+                        product = product,
+                        profile = viewModel.profile,
+                        onViewProfile = { backStack.add(viewModel.profile) }
+                    )
                 }
 
                 entry<Profile>(
                     metadata = ListDetailSceneStrategy.extraPane()
                         .plus(CustomSceneDecoratorStrategy.borderDecorator())
-                ) {
-                    ContentGreen("Profile")
+                ) { profile ->
+                    val resultBus = LocalResultEventBus.current
+
+                    ProfileScreen(
+                        profile,
+                        onSubmit = { profile ->
+                            resultBus.sendResult<Profile>(result = profile)
+                            backStack.removeLastOrNull()
+                        }
+                    )
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun ProductDetailScreen(
+    product: ProductDetail,
+    profile: Profile,
+    onViewProfile: () -> Unit
+) {
+    ContentBlue("Product ${product.id}") {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("Profile name: ${profile.name}")
+            ColumnSpacer()
+
+            Button(onClick = onViewProfile) {
+                Text("View profile")
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileScreen(
+    profile: Profile,
+    onSubmit: (Profile) -> Unit
+) {
+    val focusManager = LocalFocusManager.current
+
+    // Avoid automatic focus for input fields when opening the screen
+    LaunchedEffect(Unit) {
+        focusManager.clearFocus()
+    }
+
+    val profileNameState = rememberTextFieldState(profile.name)
+
+    fun exit() {
+        val updatedProfile = Profile(profileNameState.text.toString())
+        onSubmit(updatedProfile)
+    }
+
+    BackHandler {
+        exit()
+    }
+
+    ContentGreen("Profile") {
+        OutlinedTextField(
+            state = profileNameState,
+            label = { Text("Name") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
+        )
+
+        ColumnSpacer()
+
+        Button(onClick = {
+            exit()
+        }) {
+            Text("Submit")
+        }
     }
 }
 
@@ -183,5 +264,28 @@ data class DecoratingScene<T : Any>(val scene: Scene<T>) : Scene<T> by scene {
 fun MaterialScenesSnippetsPreview() {
     MyComposeTheme {
         MaterialScenesSnippets()
+    }
+}
+
+@ThemedPreviews
+@Composable
+fun ProductDetailScreenPreview() {
+    MyComposeTheme {
+        ProductDetailScreen(
+            product = ProductDetail("Prod 1"),
+            profile = Profile("ProfileName"),
+            onViewProfile = {}
+        )
+    }
+}
+
+@ThemedPreviews
+@Composable
+fun ProfileScreenPreview() {
+    MyComposeTheme {
+        ProfileScreen(
+            profile = Profile("ProfileName"),
+            onSubmit = {}
+        )
     }
 }

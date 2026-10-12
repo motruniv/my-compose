@@ -9,7 +9,7 @@ buildscript {
         compose_material3_version = '1.4.0'
         compose_compiler_version = '1.4.1' // See https://developer.android.com/jetpack/androidx/releases/compose-kotlin for details
         coroutines_version = '1.5.1' // '1.10.2' version causes some issues
-        nav3_core_version = "1.1.7"
+        nav3_core_version = "1.2.0"
         lifecycle_viewmodel_nav3_version = "2.12.0-alpha02"
         material3_adaptive_nav3_version = "1.4.0-alpha01"
         kotlinx_serialization_core_version = "1.9.0"
