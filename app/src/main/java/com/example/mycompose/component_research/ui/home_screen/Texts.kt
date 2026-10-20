@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -26,7 +25,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
@@ -35,6 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mycompose.LOG_TAG
+import com.example.mycompose.common.ui.texts.HtmlText
 import com.example.mycompose.component_research.data.DataSource
 import com.example.mycompose.component_research.ui.theme.ComponentResearchTheme
 
@@ -179,16 +178,6 @@ fun TextShowcase() {
             }
         }
     }
-}
-
-@Composable
-private fun HtmlText(
-    htmlString: String,
-    linkStyle: SpanStyle = SpanStyle(textDecoration = TextDecoration.Underline, color = Color.Blue)
-) {
-    Text(
-        AnnotatedString.fromHtml(htmlString, TextLinkStyles(linkStyle))
-    )
 }
 
 @Preview(showBackground = true, apiLevel = 34)

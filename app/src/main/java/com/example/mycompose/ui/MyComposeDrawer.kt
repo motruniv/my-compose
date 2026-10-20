@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,6 +44,7 @@ fun DrawerMenu(
     initialDrawerValue: DrawerValue = DrawerValue.Closed,
     selectedApp: SelectedApp = SelectedApp.NotSelected,
     onSelectedAppChange: (SelectedApp) -> Unit = {},
+    onInfoClick: () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit = {}
 ) {
     val drawerState = rememberDrawerState(initialValue = initialDrawerValue)
@@ -110,11 +112,24 @@ fun DrawerMenu(
                         }) {
                             Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.drawer_menu))
                         }
-                    }
+                    },
+                    actions = { TopBarActions(selectedApp, onInfoClick = onInfoClick) }
                 )
             }
         ) { innerPadding ->
             content(innerPadding)
+        }
+    }
+}
+
+@Composable
+private fun TopBarActions(
+    selectedApp: SelectedApp,
+    onInfoClick: () -> Unit
+) {
+    if (selectedApp.infoTextRes > 0) {
+        IconButton(onClick = onInfoClick) {
+            Icon(Icons.Default.Info, contentDescription = stringResource(R.string.screen_info))
         }
     }
 }

@@ -1,6 +1,5 @@
 package com.example.mycompose.ui
 
-import android.annotation.SuppressLint
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideInHorizontally
@@ -8,7 +7,11 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.DrawerValue
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSerializable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -20,6 +23,7 @@ import com.example.mycompose.R
 import com.example.mycompose.android_snippets._plus.CodeSnippetScreen
 import com.example.mycompose.android_snippets.navigation3.scenes.material.MaterialScenesSnippets
 import com.example.mycompose.common.core.log
+import com.example.mycompose.common.ui.dialogs.InfoDialog
 import com.example.mycompose.common.ui.utils.ThemedPreviews
 import com.example.mycompose.component_research.ui.ComponentResearchApp
 import com.example.mycompose.data.SelectedApp
@@ -73,19 +77,27 @@ fun MyComposeNavDisplay(backStack: NavBackStack<SelectedApp>) {
     )
 }
 
-@SuppressLint("UnrememberedMutableState")
 @Composable
 fun MyComposeApp(initialDrawerValue: DrawerValue = DrawerValue.Closed) {
     val backStack = rememberMyComposeNavBackStack(SelectedApp.NotSelected)
     val selectedApp = backStack.last()
+    var openInfoDialog by rememberSaveable { mutableStateOf(false) }
     log("selectedApp = $selectedApp")
 
     DrawerMenu(
         initialDrawerValue,
         selectedApp,
-        onSelectedAppChange = { selectedApp -> backStack.add(selectedApp) }
+        onSelectedAppChange = { selectedApp -> backStack.add(selectedApp) },
+        onInfoClick = { openInfoDialog = true }
     ) {
         MyComposeNavDisplay(backStack)
+    }
+
+    if (openInfoDialog) {
+        InfoDialog(
+            infoHtml = stringResource(selectedApp.infoTextRes),
+            onDismissRequest = { openInfoDialog = false }
+        )
     }
 }
 

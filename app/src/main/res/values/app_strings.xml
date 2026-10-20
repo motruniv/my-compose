@@ -3,10 +3,30 @@
 
     <string name="drawer_menu">Drawer menu</string>
     <string name="select_app">Select app</string>
+    <string name="screen_info">Screen info</string>
+    <string name="got_it">Got it</string>
     <string name="empty_screen">Empty screen</string>
 <!--    <string name="code_snippets">Code Snippets</string>-->
     <string name="list_detail_material_scene">List-detail Material Scene</string>
     <string name="component_research">Component Research</string>
     <string name="intro_coroutines">Intro Coroutines</string>
+
+    <string name="android_snippets_info_html">
+        <![CDATA[
+            Testing and extending code snippets from <a href=\"https://developer.android.com\">Android documentation</a>. See also <a href=\"https://github.com/android/snippets\">Main repository for snippets surfaced on developer.android.com. · GitHub</a>.
+        ]]>
+    </string>
+
+    <string name="component_research_info_html">
+        <![CDATA[
+            Demonstration of using visual components described in the <a href=\"https://developer.android.com/develop/ui/compose/components\">Material components in Compose</a> documentation.
+        ]]>
+    </string>
+
+    <string name="intro_coroutines_info_html">
+        <![CDATA[
+            An adaptation for Android of the tutorial application provided in the <a href=\"https://kotlinlang.org/docs/coroutines-and-channels.html\">Coroutines and channels − tutorial</a> hands-on lab. Several additional variants for loading contributors using coroutines have also been implemented.
+        ]]>
+    </string>
 
 </resources>
