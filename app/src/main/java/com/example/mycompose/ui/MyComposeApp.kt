@@ -5,14 +5,29 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
@@ -29,6 +44,7 @@ import com.example.mycompose.component_research.ui.ComponentResearchApp
 import com.example.mycompose.data.SelectedApp
 import com.example.mycompose.intro_coroutines.ui.IntroCoroutinesApp
 import com.example.mycompose.ui.app_theme.MyComposeTheme
+import kotlinx.coroutines.launch
 import kotlinx.serialization.serializer
 
 @Composable
@@ -39,7 +55,10 @@ fun rememberMyComposeNavBackStack(vararg elements: SelectedApp): NavBackStack<Se
 }
 
 @Composable
-fun MyComposeNavDisplay(backStack: NavBackStack<SelectedApp>) {
+fun MyComposeNavDisplay(
+    backStack: NavBackStack<SelectedApp>,
+    contentPadding: PaddingValues // CLEARUP: where should it be used?
+) {
     log("backStack: size = ${backStack.size}, last item = ${backStack.lastOrNull()}")
 
     NavDisplay(
@@ -77,6 +96,7 @@ fun MyComposeNavDisplay(backStack: NavBackStack<SelectedApp>) {
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyComposeApp(initialDrawerValue: DrawerValue = DrawerValue.Closed) {
     val backStack = rememberMyComposeNavBackStack(SelectedApp.NotSelected)
@@ -84,13 +104,34 @@ fun MyComposeApp(initialDrawerValue: DrawerValue = DrawerValue.Closed) {
     var openInfoDialog by rememberSaveable { mutableStateOf(false) }
     log("selectedApp = $selectedApp")
 
+    val drawerState = rememberDrawerState(initialValue = initialDrawerValue)
+    val coroutineScope = rememberCoroutineScope()
+
+    val topAppBarTitleRes = if (selectedApp == SelectedApp.NotSelected) {
+        R.string.app_name
+    } else {
+        selectedApp.appNameRes
+    }
+
     DrawerMenu(
-        initialDrawerValue,
+        drawerState,
         selectedApp,
-        onSelectedAppChange = { selectedApp -> backStack.add(selectedApp) },
-        onInfoClick = { openInfoDialog = true }
+        onDrawerItemClick = { selectedApp ->
+            backStack.add(selectedApp)
+            coroutineScope.launch { drawerState.close() }
+        },
     ) {
-        MyComposeNavDisplay(backStack)
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text(stringResource(topAppBarTitleRes)) },
+                    navigationIcon = { TopBarDrawerButton(drawerState) },
+                    actions = { TopBarActions(selectedApp, onInfoClick = { openInfoDialog = true }) }
+                )
+            }
+        ) { contentPadding ->
+            MyComposeNavDisplay(backStack, contentPadding)
+        }
     }
 
     if (openInfoDialog) {
@@ -101,10 +142,45 @@ fun MyComposeApp(initialDrawerValue: DrawerValue = DrawerValue.Closed) {
     }
 }
 
+@Composable
+private fun TopBarDrawerButton(drawerState: DrawerState) {
+    val coroutineScope = rememberCoroutineScope()
+
+    IconButton(onClick = {
+        coroutineScope.launch {
+            if (drawerState.isClosed) {
+                drawerState.open()
+            } else {
+                drawerState.close()
+            }
+        }
+    }) {
+        Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.drawer_menu))
+    }
+}
+
+@Composable
+private fun TopBarActions(
+    selectedApp: SelectedApp,
+    onInfoClick: () -> Unit
+) {
+    if (selectedApp.infoTextRes > 0) {
+        IconButton(onClick = onInfoClick) {
+            Icon(Icons.Default.Info, contentDescription = stringResource(R.string.screen_info))
+        }
+    }
+}
+
+open class DrawerValuePreviewParameterProvider : PreviewParameterProvider<DrawerValue> {
+    override val values: Sequence<DrawerValue> = sequenceOf(
+        DrawerValue.Closed, DrawerValue.Open
+    )
+}
+
 @ThemedPreviews
 @Composable
-fun MyComposeAppPreview() {
+fun MyComposeAppPreview(@PreviewParameter(DrawerValuePreviewParameterProvider::class) drawerValue: DrawerValue) {
     MyComposeTheme {
-        MyComposeApp(DrawerValue.Open)
+        MyComposeApp(drawerValue)
     }
 }
