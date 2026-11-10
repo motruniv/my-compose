@@ -85,7 +85,7 @@ fun MyComposeNavDisplay(
                         }
                     }
                 ) {
-                    CodeSnippetScreen(title = stringResource(R.string.list_detail_material_scene)) {
+                    CodeSnippetScreen(contentPadding = contentPadding) {
                         MaterialScenesSnippets()
                     }
                 }
