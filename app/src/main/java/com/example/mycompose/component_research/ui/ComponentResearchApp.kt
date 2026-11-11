@@ -50,7 +50,7 @@ fun ComponentResearchApp(
     Scaffold(
         modifier = modifier.padding(adjustedPadding),
         bottomBar = {
-            HomeNavigationBar { page ->
+            HomeNavigationBar(pagerState.currentPage) { page ->
                 scope.launch {
                     pagerState.scrollToPage(page)
                 }

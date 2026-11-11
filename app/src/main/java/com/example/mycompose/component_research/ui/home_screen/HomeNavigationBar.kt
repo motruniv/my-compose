@@ -21,13 +21,13 @@ import androidx.compose.ui.res.stringResource
 import com.example.mycompose.R
 
 @Composable
-fun HomeNavigationBar(onSelect: ((Int) -> Unit)? = null) {
+fun HomeNavigationBar(currentPage: Int = 0, onSelect: ((Int) -> Unit)? = null) {
     var selectedDestination: HomeNavDestination by remember {
-        mutableStateOf(HomeNavDestination.View)
+        mutableStateOf(HomeNavDestination.entries[currentPage])
     }
 
     NavigationBar(modifier = Modifier.fillMaxWidth()) {
-        HomeNavDestination.values().forEach { destination ->
+        HomeNavDestination.entries.forEach { destination ->
             NavigationBarItem(
                 selected = selectedDestination == destination,
                 onClick = {
