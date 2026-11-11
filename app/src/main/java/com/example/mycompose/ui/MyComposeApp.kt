@@ -57,7 +57,7 @@ fun rememberMyComposeNavBackStack(vararg elements: SelectedApp): NavBackStack<Se
 @Composable
 fun MyComposeNavDisplay(
     backStack: NavBackStack<SelectedApp>,
-    contentPadding: PaddingValues // CLEARUP: where should it be used?
+    contentPadding: PaddingValues
 ) {
     log("backStack: size = ${backStack.size}, last item = ${backStack.lastOrNull()}")
 
@@ -89,7 +89,7 @@ fun MyComposeNavDisplay(
                         MaterialScenesSnippets()
                     }
                 }
-                SelectedApp.ComponentResearchApp -> NavEntry(key) { ComponentResearchApp() }
+                SelectedApp.ComponentResearchApp -> NavEntry(key) { ComponentResearchApp(outerPadding = contentPadding) }
                 SelectedApp.IntroCoroutinesApp -> NavEntry(key) { IntroCoroutinesApp() }
             }
         }
