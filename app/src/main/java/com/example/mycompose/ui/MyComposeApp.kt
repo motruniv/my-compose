@@ -90,7 +90,7 @@ fun MyComposeNavDisplay(
                     }
                 }
                 SelectedApp.ComponentResearchApp -> NavEntry(key) { ComponentResearchApp(outerPadding = contentPadding) }
-                SelectedApp.IntroCoroutinesApp -> NavEntry(key) { IntroCoroutinesApp() }
+                SelectedApp.IntroCoroutinesApp -> NavEntry(key) { IntroCoroutinesApp(contentPadding = contentPadding) }
             }
         }
     )

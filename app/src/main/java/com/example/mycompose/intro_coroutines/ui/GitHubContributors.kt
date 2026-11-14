@@ -103,9 +103,14 @@ fun GitHubContributors(
             DataInput(viewModel = viewModel)
             ColumnSpacer()
         }
-    ) {
+    ) { contentPadding ->
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    top = contentPadding.calculateTopPadding(),
+                    bottom = contentPadding.calculateBottomPadding()
+                ),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Title()
