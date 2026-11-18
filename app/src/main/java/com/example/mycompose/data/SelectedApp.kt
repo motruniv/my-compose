@@ -12,9 +12,21 @@ sealed class SelectedApp(
     @StringRes val infoTextRes: Int = 0
 ) : NavKey {
 
+    interface Submenu {
+        fun getSubmenuItems(): List<SelectedApp>
+    }
+
     @Serializable
     @SerialName("not_selected")
     object NotSelected : SelectedApp(R.string.empty_screen)
+
+    object CodeSnippets : SelectedApp(R.string.code_snippets), Submenu {
+        override fun getSubmenuItems(): List<SelectedApp> = listOf(
+            ListDetailMaterialSceneSnippet
+        )
+    }
+
+    //region Code Snippets
 
     @Serializable
     @SerialName("list_detail_material_scene_snippet")
@@ -22,6 +34,8 @@ sealed class SelectedApp(
         appNameRes = R.string.list_detail_material_scene,
         infoTextRes = R.string.android_snippets_info_html
     )
+
+    //endregion
 
     @Serializable
     @SerialName("component_research_app")
@@ -36,4 +50,12 @@ sealed class SelectedApp(
         appNameRes = R.string.intro_coroutines,
         infoTextRes = R.string.intro_coroutines_info_html
     )
+
+    companion object {
+        fun getMainMenuItems(): List<SelectedApp> = listOf(
+            CodeSnippets,
+            ComponentResearchApp,
+            IntroCoroutinesApp
+        )
+    }
 }

@@ -71,6 +71,7 @@ fun MyComposeNavDisplay(
         entryProvider = { key ->
             when (key) {
                 SelectedApp.NotSelected -> NavEntry(key) {}
+                SelectedApp.CodeSnippets -> NavEntry(key) {}
                 SelectedApp.ListDetailMaterialSceneSnippet -> NavEntry(
                     key,
                     metadata = metadata {
@@ -115,7 +116,8 @@ fun MyComposeApp(initialDrawerValue: DrawerValue = DrawerValue.Closed) {
 
     DrawerMenu(
         drawerState,
-        selectedApp,
+        menuItems = SelectedApp.getMainMenuItems(),
+        selectedApp = selectedApp,
         onDrawerItemClick = { selectedApp ->
             backStack.add(selectedApp)
             coroutineScope.launch { drawerState.close() }

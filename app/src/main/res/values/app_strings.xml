@@ -2,11 +2,12 @@
 <resources>
 
     <string name="drawer_menu">Drawer menu</string>
+    <string name="previous_menu">Previous menu</string>
     <string name="select_app">Select app</string>
     <string name="screen_info">Screen info</string>
     <string name="got_it">Got it</string>
     <string name="empty_screen">Empty screen</string>
-<!--    <string name="code_snippets">Code Snippets</string>-->
+    <string name="code_snippets">Code Snippets</string>
     <string name="list_detail_material_scene">List-detail Material Scene</string>
     <string name="component_research">Component Research</string>
     <string name="intro_coroutines">Intro Coroutines</string>
