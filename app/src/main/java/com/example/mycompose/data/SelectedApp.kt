@@ -3,6 +3,7 @@ package com.example.mycompose.data
 import androidx.annotation.StringRes
 import androidx.navigation3.runtime.NavKey
 import com.example.mycompose.R
+import com.example.mycompose.ui.NavMenuItem
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -10,17 +11,9 @@ import kotlinx.serialization.Serializable
 sealed class SelectedApp(
     @StringRes val appNameRes: Int,
     @StringRes val infoTextRes: Int = 0
-) : NavKey {
+) : NavMenuItem.NavMenuItemResource(appNameRes), NavKey {
 
-    interface Submenu {
-        fun getSubmenuItems(): List<SelectedApp>
-    }
-
-    @Serializable
-    @SerialName("not_selected")
-    object NotSelected : SelectedApp(R.string.empty_screen)
-
-    object CodeSnippets : SelectedApp(R.string.code_snippets), Submenu {
+    object CodeSnippets : SelectedApp(R.string.code_snippets), NavMenuItem.Submenu {
         override fun getSubmenuItems(): List<SelectedApp> = listOf(
             ListDetailMaterialSceneSnippet
         )

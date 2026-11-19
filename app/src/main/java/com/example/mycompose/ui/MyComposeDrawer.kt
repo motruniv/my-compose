@@ -1,5 +1,6 @@
 package com.example.mycompose.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,15 +38,37 @@ import androidx.compose.ui.unit.dp
 import com.example.mycompose.R
 import com.example.mycompose.common.ui.utils.ThemedPreviews
 import com.example.mycompose.component_research.ui.common.HorizontalDividerWithPadding
-import com.example.mycompose.data.SelectedApp
 import com.example.mycompose.ui.app_theme.MyComposeTheme
+import kotlinx.serialization.Serializable
+
+interface NavMenuItem {
+
+    @Composable
+    fun getItemName() : String
+
+    interface Submenu {
+        fun getSubmenuItems(): List<NavMenuItem>
+    }
+
+    @Serializable
+    open class NavMenuItemString(val value: String) : NavMenuItem {
+        @Composable
+        override fun getItemName() = value
+    }
+
+    @Serializable
+    open class NavMenuItemResource(@StringRes val resId: Int) : NavMenuItem {
+        @Composable
+        override fun getItemName() = stringResource(resId)
+    }
+}
 
 @Composable
 fun DrawerMenu(
     drawerState: DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed),
-    menuItems: List<SelectedApp> = listOf(),
-    selectedApp: SelectedApp = SelectedApp.NotSelected,
-    onDrawerItemClick: (SelectedApp) -> Unit = {},
+    menuItems: List<NavMenuItem> = listOf(),
+    selectedMenuItem: NavMenuItem? = null,
+    onDrawerItemClick: (NavMenuItem) -> Unit = {},
     content: @Composable () -> Unit = {}
 ) {
 
@@ -57,15 +80,15 @@ fun DrawerMenu(
     ) { mutableStateListOf(menuItems) }
 
     @Composable
-    fun DrawerMenuItem(selectedAppValue: SelectedApp) {
+    fun DrawerMenuItem(menuItem: NavMenuItem) {
         NavigationDrawerItem(
-            label = { Text(stringResource(selectedAppValue.appNameRes)) },
-            selected = selectedApp == selectedAppValue,
+            label = { Text(menuItem.getItemName()) },
+            selected = menuItem == selectedMenuItem,
             onClick = {
-                if (selectedAppValue is SelectedApp.Submenu) {
-                    menuBackStack.add(selectedAppValue.getSubmenuItems())
+                if (menuItem is NavMenuItem.Submenu) {
+                    menuBackStack.add(menuItem.getSubmenuItems())
                 } else {
-                    onDrawerItemClick(selectedAppValue)
+                    onDrawerItemClick(menuItem)
                 }
             },
             // Don't change the background for the selected item.
@@ -143,13 +166,17 @@ fun DrawerMenuHeaderPreview(@PreviewParameter(OnPreviousMenuPreviewParameterProv
 }
 
 open class DrawerMenuPreviewParameterProvider : PreviewParameterProvider<@Composable () -> Unit> {
-    val menuItems = SelectedApp.getMainMenuItems()
+    val menuItems: List<NavMenuItem> = listOf(
+        NavMenuItem.NavMenuItemString("Item 1"),
+        NavMenuItem.NavMenuItemString("Item 2"),
+        NavMenuItem.NavMenuItemString("Item 3")
+    )
 
     override val values: Sequence<@Composable () -> Unit> = sequenceOf(
         { DrawerMenu(DrawerState(DrawerValue.Open), menuItems) },
         {
-            val selectedApp = SelectedApp.ComponentResearchApp
-            DrawerMenu(DrawerState(DrawerValue.Open), menuItems, selectedApp = selectedApp)
+            val selectedMenuItem = menuItems[menuItems.lastIndex]
+            DrawerMenu(DrawerState(DrawerValue.Open), menuItems, selectedMenuItem)
         }
     )
 }

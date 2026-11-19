@@ -60,6 +60,7 @@ fun MyComposeNavDisplay(
     contentPadding: PaddingValues
 ) {
     log("backStack: size = ${backStack.size}, last item = ${backStack.lastOrNull()}")
+    if (backStack.isEmpty()) return
 
     NavDisplay(
         backStack = backStack,
@@ -70,7 +71,6 @@ fun MyComposeNavDisplay(
         ),
         entryProvider = { key ->
             when (key) {
-                SelectedApp.NotSelected -> NavEntry(key) {}
                 SelectedApp.CodeSnippets -> NavEntry(key) {}
                 SelectedApp.ListDetailMaterialSceneSnippet -> NavEntry(
                     key,
@@ -100,26 +100,22 @@ fun MyComposeNavDisplay(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyComposeApp(initialDrawerValue: DrawerValue = DrawerValue.Closed) {
-    val backStack = rememberMyComposeNavBackStack(SelectedApp.NotSelected)
-    val selectedApp = backStack.last()
+    val backStack = rememberMyComposeNavBackStack()
+    val selectedApp = backStack.lastOrNull()
     var openInfoDialog by rememberSaveable { mutableStateOf(false) }
     log("selectedApp = $selectedApp")
 
     val drawerState = rememberDrawerState(initialValue = initialDrawerValue)
     val coroutineScope = rememberCoroutineScope()
 
-    val topAppBarTitleRes = if (selectedApp == SelectedApp.NotSelected) {
-        R.string.app_name
-    } else {
-        selectedApp.appNameRes
-    }
+    val topAppBarTitleRes = selectedApp?.appNameRes ?: R.string.app_name
 
     DrawerMenu(
         drawerState,
         menuItems = SelectedApp.getMainMenuItems(),
-        selectedApp = selectedApp,
-        onDrawerItemClick = { selectedApp ->
-            backStack.add(selectedApp)
+        selectedMenuItem = selectedApp,
+        onDrawerItemClick = { menuItem ->
+            backStack.add(menuItem as SelectedApp)
             coroutineScope.launch { drawerState.close() }
         },
     ) {
@@ -138,7 +134,7 @@ fun MyComposeApp(initialDrawerValue: DrawerValue = DrawerValue.Closed) {
 
     if (openInfoDialog) {
         InfoDialog(
-            infoHtml = stringResource(selectedApp.infoTextRes),
+            infoHtml = stringResource(selectedApp!!.infoTextRes),
             onDismissRequest = { openInfoDialog = false }
         )
     }
@@ -163,10 +159,10 @@ private fun TopBarDrawerButton(drawerState: DrawerState) {
 
 @Composable
 private fun TopBarActions(
-    selectedApp: SelectedApp,
+    selectedApp: SelectedApp?,
     onInfoClick: () -> Unit
 ) {
-    if (selectedApp.infoTextRes > 0) {
+    if (selectedApp != null && selectedApp.infoTextRes > 0) {
         IconButton(onClick = onInfoClick) {
             Icon(Icons.Default.Info, contentDescription = stringResource(R.string.screen_info))
         }
