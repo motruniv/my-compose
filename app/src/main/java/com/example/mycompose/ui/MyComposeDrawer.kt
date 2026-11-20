@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.example.mycompose.R
 import com.example.mycompose.common.ui.utils.ThemedPreviews
 import com.example.mycompose.component_research.ui.common.HorizontalDividerWithPadding
+import com.example.mycompose.component_research.ui.home_screen.ColumnSpacer
 import com.example.mycompose.ui.app_theme.MyComposeTheme
 import kotlinx.serialization.Serializable
 
@@ -66,6 +67,7 @@ interface NavMenuItem {
 @Composable
 fun DrawerMenu(
     drawerState: DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed),
+    menuTitle: String? = null,
     menuItems: List<NavMenuItem> = listOf(),
     selectedMenuItem: NavMenuItem? = null,
     onDrawerItemClick: (NavMenuItem) -> Unit = {},
@@ -112,8 +114,13 @@ fun DrawerMenu(
                         { menuBackStack.removeAt(menuBackStack.lastIndex) }
                     } else null
 
-                    DrawerMenuHeader(onPreviousMenu)
-                    HorizontalDividerWithPadding()
+                    DrawerMenuHeader(menuTitle, onPreviousMenu)
+
+                    if (menuTitle != null) {
+                        HorizontalDividerWithPadding()
+                    } else {
+                        ColumnSpacer()
+                    }
 
                     menuBackStack.last().forEach { DrawerMenuItem(it) }
                 }
@@ -125,31 +132,40 @@ fun DrawerMenu(
 }
 
 @Composable
-private fun DrawerMenuHeader(onPreviousMenu: (() -> Unit)? = null) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(dimensionResource(R.dimen.standard_row_height)),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            stringResource(R.string.select_app),
-            style = MaterialTheme.typography.titleLarge
-        )
-
-        if (onPreviousMenu != null) {
-            IconButton(
-                onClick = onPreviousMenu,
-                modifier = Modifier.align(Alignment.CenterStart)
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.previous_menu)
+private fun DrawerMenuHeader(
+    menuTitle: String? = null,
+    onPreviousMenu: (() -> Unit)? = null
+) {
+    if (menuTitle != null || onPreviousMenu != null) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(dimensionResource(R.dimen.standard_row_height)),
+            contentAlignment = Alignment.Center
+        ) {
+            if (menuTitle != null) {
+                Text(
+                    text = menuTitle,
+                    style = MaterialTheme.typography.titleLarge
                 )
+            }
+
+            if (onPreviousMenu != null) {
+                IconButton(
+                    onClick = onPreviousMenu,
+                    modifier = Modifier.align(Alignment.CenterStart)
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.previous_menu)
+                    )
+                }
             }
         }
     }
 }
+
+private const val previewMenuTitle = "Make a choice"
 
 open class OnPreviousMenuPreviewParameterProvider : PreviewParameterProvider<(() -> Unit)?> {
     override val values: Sequence<(() -> Unit)?> = sequenceOf(null, {})
@@ -160,7 +176,7 @@ open class OnPreviousMenuPreviewParameterProvider : PreviewParameterProvider<(()
 fun DrawerMenuHeaderPreview(@PreviewParameter(OnPreviousMenuPreviewParameterProvider::class) onPreviousMenu: (() -> Unit)?) {
     MyComposeTheme {
         Surface {
-            DrawerMenuHeader(onPreviousMenu)
+            DrawerMenuHeader(previewMenuTitle, onPreviousMenu)
         }
     }
 }
@@ -173,10 +189,10 @@ open class DrawerMenuPreviewParameterProvider : PreviewParameterProvider<@Compos
     )
 
     override val values: Sequence<@Composable () -> Unit> = sequenceOf(
-        { DrawerMenu(DrawerState(DrawerValue.Open), menuItems) },
+        { DrawerMenu(DrawerState(DrawerValue.Open), null, menuItems) },
         {
             val selectedMenuItem = menuItems[menuItems.lastIndex]
-            DrawerMenu(DrawerState(DrawerValue.Open), menuItems, selectedMenuItem)
+            DrawerMenu(DrawerState(DrawerValue.Open), previewMenuTitle, menuItems, selectedMenuItem)
         }
     )
 }

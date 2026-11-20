@@ -112,6 +112,7 @@ fun MyComposeApp(initialDrawerValue: DrawerValue = DrawerValue.Closed) {
 
     DrawerMenu(
         drawerState,
+        menuTitle = stringResource(R.string.select_app),
         menuItems = SelectedApp.getMainMenuItems(),
         selectedMenuItem = selectedApp,
         onDrawerItemClick = { menuItem ->
