@@ -37,6 +37,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.example.mycompose.R
 import com.example.mycompose.android_snippets._plus.CodeSnippetScreen
 import com.example.mycompose.android_snippets.navigation3.scenes.material.MaterialScenesSnippets
+import com.example.mycompose.auto_advance_pager.ui.AutoAdvancePagerApp
 import com.example.mycompose.common.core.log
 import com.example.mycompose.common.ui.dialogs.InfoDialog
 import com.example.mycompose.common.ui.utils.ThemedPreviews
@@ -86,9 +87,10 @@ fun MyComposeNavDisplay(
                         }
                     }
                 ) {
-                    CodeSnippetScreen(contentPadding = contentPadding) {
-                        MaterialScenesSnippets()
-                    }
+                    CodeSnippetScreen(contentPadding = contentPadding) { MaterialScenesSnippets() }
+                }
+                SelectedApp.AutoAdvancePagerApp -> NavEntry(key) {
+                    CodeSnippetScreen(contentPadding = contentPadding) { AutoAdvancePagerApp() }
                 }
                 SelectedApp.ComponentResearchApp -> NavEntry(key) { ComponentResearchApp(outerPadding = contentPadding) }
                 SelectedApp.IntroCoroutinesApp -> NavEntry(key) { IntroCoroutinesApp(contentPadding = contentPadding) }

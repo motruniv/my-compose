@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import com.example.mycompose.common.core.Holder
 import com.example.mycompose.common.core.getValue
 import com.example.mycompose.common.core.setValue
+import com.example.mycompose.common.ui.utils.LightPreviewSystemUi
+import com.example.mycompose.ui.app_theme.MyComposeTheme
 import kotlinx.coroutines.delay
 
 @Composable
@@ -115,5 +117,13 @@ fun PagerIndicator(pageCount: Int, currentPageIndex: Int, modifier: Modifier = M
                 )
             }
         }
+    }
+}
+
+@LightPreviewSystemUi
+@Composable
+fun AutoAdvancePagerAppPreview() {
+    MyComposeTheme {
+        AutoAdvancePagerApp()
     }
 }

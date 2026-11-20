@@ -15,7 +15,8 @@ sealed class SelectedApp(
 
     object CodeSnippets : SelectedApp(R.string.code_snippets), NavMenuItem.Submenu {
         override fun getSubmenuItems(): List<SelectedApp> = listOf(
-            ListDetailMaterialSceneSnippet
+            ListDetailMaterialSceneSnippet,
+            AutoAdvancePagerApp
         )
     }
 
@@ -25,6 +26,12 @@ sealed class SelectedApp(
     @SerialName("list_detail_material_scene_snippet")
     object ListDetailMaterialSceneSnippet : SelectedApp(
         appNameRes = R.string.list_detail_material_scene,
+        infoTextRes = R.string.android_snippets_info_html
+    )
+
+    @Serializable
+    object AutoAdvancePagerApp : SelectedApp(
+        appNameRes = R.string.auto_advance_pager,
         infoTextRes = R.string.android_snippets_info_html
     )
 
