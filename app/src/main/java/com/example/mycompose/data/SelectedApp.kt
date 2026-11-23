@@ -13,6 +13,7 @@ sealed class SelectedApp(
     @StringRes val infoTextRes: Int = 0
 ) : NavMenuItem.NavMenuItemResource(appNameRes), NavKey {
 
+    @Serializable
     object CodeSnippets : SelectedApp(R.string.code_snippets), NavMenuItem.Submenu {
         override fun getSubmenuItems(): List<SelectedApp> = listOf(
             ListDetailMaterialSceneSnippet,
@@ -51,11 +52,29 @@ sealed class SelectedApp(
         infoTextRes = R.string.intro_coroutines_info_html
     )
 
+    @Serializable
+    object Miscellaneous : SelectedApp(R.string.miscellaneous), NavMenuItem.Submenu {
+        override fun getSubmenuItems(): List<SelectedApp> = listOf(
+            DotLottieAnimations
+        )
+    }
+
+    //region Miscellaneous
+
+    @Serializable
+    object DotLottieAnimations : SelectedApp(
+        appNameRes = R.string.dotlottie_animations,
+        infoTextRes = R.string.miscellaneous_info_html
+    )
+
+    //endregion
+
     companion object {
         fun getMainMenuItems(): List<SelectedApp> = listOf(
             CodeSnippets,
             ComponentResearchApp,
-            IntroCoroutinesApp
+            IntroCoroutinesApp,
+            Miscellaneous
         )
     }
 }

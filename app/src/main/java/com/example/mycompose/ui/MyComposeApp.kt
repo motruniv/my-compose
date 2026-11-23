@@ -43,6 +43,7 @@ import com.example.mycompose.common.ui.dialogs.InfoDialog
 import com.example.mycompose.common.ui.utils.ThemedPreviews
 import com.example.mycompose.component_research.ui.ComponentResearchApp
 import com.example.mycompose.data.SelectedApp
+import com.example.mycompose.dotlottie.ui.DotLottieApp
 import com.example.mycompose.intro_coroutines.ui.IntroCoroutinesApp
 import com.example.mycompose.ui.app_theme.MyComposeTheme
 import kotlinx.coroutines.launch
@@ -94,6 +95,10 @@ fun MyComposeNavDisplay(
                 }
                 SelectedApp.ComponentResearchApp -> NavEntry(key) { ComponentResearchApp(outerPadding = contentPadding) }
                 SelectedApp.IntroCoroutinesApp -> NavEntry(key) { IntroCoroutinesApp(contentPadding = contentPadding) }
+                SelectedApp.Miscellaneous -> NavEntry(key) {}
+                SelectedApp.DotLottieAnimations -> NavEntry(key) {
+                    CodeSnippetScreen(contentPadding = contentPadding) { DotLottieApp() }
+                }
             }
         }
     )

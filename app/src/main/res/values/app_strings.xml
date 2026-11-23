@@ -12,6 +12,8 @@
     <string name="auto_advance_pager">Auto-advance Pager</string>
     <string name="component_research">Component Research</string>
     <string name="intro_coroutines">Intro Coroutines</string>
+    <string name="miscellaneous">Miscellaneous</string>
+    <string name="dotlottie_animations">dotLottie Animations</string>
 
     <string name="android_snippets_info_html">
         <![CDATA[
@@ -30,5 +32,7 @@
             An adaptation for Android of the tutorial application provided in the <a href=\"https://kotlinlang.org/docs/coroutines-and-channels.html\">Coroutines and channels − tutorial</a> hands-on lab. Several additional variants for loading contributors using coroutines have also been implemented.
         ]]>
     </string>
+
+    <string name="miscellaneous_info_html">Various interesting trivia.</string>
 
 </resources>
