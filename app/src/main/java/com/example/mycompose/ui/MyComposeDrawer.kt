@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
@@ -84,7 +85,13 @@ fun DrawerMenu(
     @Composable
     fun DrawerMenuItem(menuItem: NavMenuItem) {
         NavigationDrawerItem(
+            modifier = Modifier.fillMaxWidth(),
             label = { Text(menuItem.getItemName()) },
+            badge = {
+                if (menuItem is NavMenuItem.Submenu) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = null)
+                }
+            },
             selected = menuItem == selectedMenuItem,
             onClick = {
                 if (menuItem is NavMenuItem.Submenu) {
@@ -107,7 +114,9 @@ fun DrawerMenu(
         drawerContent = {
             ModalDrawerSheet {
                 Column(
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
                     val onPreviousMenu: (() -> Unit)? = if (menuBackStack.size > 1) {
@@ -182,7 +191,12 @@ fun DrawerMenuHeaderPreview(@PreviewParameter(OnPreviousMenuPreviewParameterProv
 }
 
 open class DrawerMenuPreviewParameterProvider : PreviewParameterProvider<@Composable () -> Unit> {
+    val submenu1: NavMenuItem = object : NavMenuItem.NavMenuItemString("Submenu 1"), NavMenuItem.Submenu {
+        override fun getSubmenuItems(): List<NavMenuItem> = listOf()
+    }
+
     val menuItems: List<NavMenuItem> = listOf(
+        submenu1,
         NavMenuItem.NavMenuItemString("Item 1"),
         NavMenuItem.NavMenuItemString("Item 2"),
         NavMenuItem.NavMenuItemString("Item 3")
