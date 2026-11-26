@@ -7,6 +7,8 @@
     <string name="screen_info">Screen info</string>
     <string name="got_it">Got it</string>
     <string name="empty_screen">Empty screen</string>
+    <string name="android_basics">Android Basics</string>
+    <string name="juice_tracker">Juice Tracker</string>
     <string name="code_snippets">Code Snippets</string>
     <string name="list_detail_material_scene">List-detail Material Scene</string>
     <string name="auto_advance_pager">Auto-advance Pager</string>
@@ -14,6 +16,12 @@
     <string name="intro_coroutines">Intro Coroutines</string>
     <string name="miscellaneous">Miscellaneous</string>
     <string name="dotlottie_animations">dotLottie Animations</string>
+
+    <string name="android_basics_info_html">
+        <![CDATA[
+            Code labs from the <a href=\"https://developer.android.com/courses/android-basics-compose/course\">Android Basics with Compose</a> training course. See also <a href=\"https://github.com/google-developer-training\">Google Developer Training · GitHub</a>.
+        ]]>
+    </string>
 
     <string name="android_snippets_info_html">
         <![CDATA[

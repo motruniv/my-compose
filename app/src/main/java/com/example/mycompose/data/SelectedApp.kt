@@ -14,6 +14,23 @@ sealed class SelectedApp(
 ) : NavMenuItem.NavMenuItemResource(appNameRes), NavKey {
 
     @Serializable
+    object AndroidBasics : SelectedApp(R.string.android_basics), NavMenuItem.Submenu {
+        override fun getSubmenuItems(): List<SelectedApp> = listOf(
+            JuiceTrackerApp
+        )
+    }
+
+    //region Android Basics
+
+    @Serializable
+    object JuiceTrackerApp : SelectedApp(
+        appNameRes = R.string.juice_tracker,
+        infoTextRes = R.string.android_basics_info_html
+    )
+
+    //endregion
+
+    @Serializable
     object CodeSnippets : SelectedApp(R.string.code_snippets), NavMenuItem.Submenu {
         override fun getSubmenuItems(): List<SelectedApp> = listOf(
             ListDetailMaterialSceneSnippet,
@@ -71,6 +88,7 @@ sealed class SelectedApp(
 
     companion object {
         fun getMainMenuItems(): List<SelectedApp> = listOf(
+            AndroidBasics,
             CodeSnippets,
             ComponentResearchApp,
             IntroCoroutinesApp,

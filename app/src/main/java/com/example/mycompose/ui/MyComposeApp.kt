@@ -34,6 +34,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.metadata
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.example.juicetracker.ui.JuiceTrackerApp
 import com.example.mycompose.R
 import com.example.mycompose.android_snippets._plus.CodeSnippetScreen
 import com.example.mycompose.android_snippets.navigation3.scenes.material.MaterialScenesSnippets
@@ -73,6 +74,11 @@ fun MyComposeNavDisplay(
         ),
         entryProvider = { key ->
             when (key) {
+                SelectedApp.AndroidBasics -> NavEntry(key) {}
+                SelectedApp.JuiceTrackerApp -> NavEntry(key) {
+                    CodeSnippetScreen(contentPadding = contentPadding) { JuiceTrackerApp() }
+                }
+
                 SelectedApp.CodeSnippets -> NavEntry(key) {}
                 SelectedApp.ListDetailMaterialSceneSnippet -> NavEntry(
                     key,
@@ -93,8 +99,10 @@ fun MyComposeNavDisplay(
                 SelectedApp.AutoAdvancePagerApp -> NavEntry(key) {
                     CodeSnippetScreen(contentPadding = contentPadding) { AutoAdvancePagerApp() }
                 }
+
                 SelectedApp.ComponentResearchApp -> NavEntry(key) { ComponentResearchApp(outerPadding = contentPadding) }
                 SelectedApp.IntroCoroutinesApp -> NavEntry(key) { IntroCoroutinesApp(contentPadding = contentPadding) }
+
                 SelectedApp.Miscellaneous -> NavEntry(key) {}
                 SelectedApp.DotLottieAnimations -> NavEntry(key) {
                     CodeSnippetScreen(contentPadding = contentPadding) { DotLottieApp() }

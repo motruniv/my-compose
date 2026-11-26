@@ -27,12 +27,13 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.dimensionResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mycompose.LOG_TAG
@@ -116,10 +117,13 @@ fun JuiceTrackerApp(
                     },
                 )
 
-                val context = LocalContext.current
-                currentMessageId.value?.let { messageId ->
-                    scope.launch {
-                        snackbarHostState.showSnackbar(context.getString(messageId))
+                val resources = LocalResources.current
+
+                LaunchedEffect(Unit) {
+                    currentMessageId.value?.let { messageId ->
+                        scope.launch {
+                            snackbarHostState.showSnackbar(resources.getString(messageId))
+                        }
                     }
                 }
             }
