@@ -44,6 +44,7 @@ import com.example.mycompose.common.ui.dialogs.InfoDialog
 import com.example.mycompose.common.ui.utils.ThemedPreviews
 import com.example.mycompose.component_research.ui.ComponentResearchApp
 import com.example.mycompose.data.SelectedApp
+import com.example.mycompose.data.menuSavedStateConfig
 import com.example.mycompose.dotlottie.ui.DotLottieApp
 import com.example.mycompose.intro_coroutines.ui.IntroCoroutinesApp
 import com.example.mycompose.ui.app_theme.MyComposeTheme
@@ -128,12 +129,13 @@ fun MyComposeApp(initialDrawerValue: DrawerValue = DrawerValue.Closed) {
     DrawerMenu(
         drawerState,
         menuTitle = stringResource(R.string.select_app),
-        menuItems = SelectedApp.getMainMenuItems(),
+        menuItems = SelectedApp.mainMenuItems,
+        menuSavedStateConfig = menuSavedStateConfig,
         selectedMenuItem = selectedApp,
         onDrawerItemClick = { menuItem ->
             backStack.add(menuItem as SelectedApp)
             coroutineScope.launch { drawerState.close() }
-        },
+        }
     ) {
         Scaffold(
             topBar = {

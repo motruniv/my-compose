@@ -1,6 +1,5 @@
 package com.example.mycompose.ui
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,9 +23,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.saveable.listSaver
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSerializable
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,33 +35,41 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
+import androidx.savedstate.compose.serialization.serializers.SnapshotStateListSerializer
+import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.mycompose.R
+import com.example.mycompose.common.core.logt
 import com.example.mycompose.common.ui.utils.ThemedPreviews
 import com.example.mycompose.component_research.ui.common.HorizontalDividerWithPadding
 import com.example.mycompose.component_research.ui.home_screen.ColumnSpacer
 import com.example.mycompose.ui.app_theme.MyComposeTheme
-import kotlinx.serialization.Serializable
+import com.example.mycompose.ui.model.NavMenuItem
+import com.example.mycompose.ui.model.NavMenuItemImpl
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
+import kotlinx.serialization.modules.subclass
+import kotlinx.serialization.serializer
 
-interface NavMenuItem {
-
-    @Composable
-    fun getItemName() : String
-
-    interface Submenu {
-        fun getSubmenuItems(): List<NavMenuItem>
+@Composable
+fun rememberMenuBackStack(
+    initialMenu: List<NavMenuItem> = emptyList(),
+    menuSavedStateConfig: SavedStateConfiguration = SavedStateConfiguration.DEFAULT
+): SnapshotStateList<List<NavMenuItem>> {
+    // Cache the serializer itself so as not to recreate it on each recomposition.
+    val stackSerializer = remember {
+        SnapshotStateListSerializer(ListSerializer(serializer<NavMenuItem>()))
     }
 
-    @Serializable
-    open class NavMenuItemString(val value: String) : NavMenuItem {
-        @Composable
-        override fun getItemName() = value
+    val savedStack: SnapshotStateList<List<NavMenuItem>> = rememberSerializable(
+        serializer = stackSerializer,
+        configuration = menuSavedStateConfig
+    ) {
+        listOf(initialMenu).toMutableStateList()
     }
 
-    @Serializable
-    open class NavMenuItemResource(@StringRes val resId: Int) : NavMenuItem {
-        @Composable
-        override fun getItemName() = stringResource(resId)
-    }
+    return savedStack
 }
 
 @Composable
@@ -70,17 +77,13 @@ fun DrawerMenu(
     drawerState: DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed),
     menuTitle: String? = null,
     menuItems: List<NavMenuItem> = listOf(),
+    menuSavedStateConfig: SavedStateConfiguration = SavedStateConfiguration.DEFAULT,
     selectedMenuItem: NavMenuItem? = null,
     onDrawerItemClick: (NavMenuItem) -> Unit = {},
     content: @Composable () -> Unit = {}
 ) {
-
-    val menuBackStack = rememberSaveable(
-        saver = listSaver(
-            save = { stateList -> stateList.toList() },  // Convert SnapshotStateList to a regular List for saving
-            restore = { restoredList -> restoredList.toMutableStateList() } // Restore back to SnapshotStateList
-        )
-    ) { mutableStateListOf(menuItems) }
+    val menuBackStack = rememberMenuBackStack(menuItems, menuSavedStateConfig)
+    logt("menuBackStack: size = ${menuBackStack.size}, last = ${menuBackStack.last()}")
 
     @Composable
     fun DrawerMenuItem(menuItem: NavMenuItem) {
@@ -88,14 +91,16 @@ fun DrawerMenu(
             modifier = Modifier.fillMaxWidth(),
             label = { Text(menuItem.getItemName()) },
             badge = {
-                if (menuItem is NavMenuItem.Submenu) {
+                if (menuItem.getSubmenuItems() != null) {
                     Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = null)
                 }
             },
             selected = menuItem == selectedMenuItem,
             onClick = {
-                if (menuItem is NavMenuItem.Submenu) {
-                    menuBackStack.add(menuItem.getSubmenuItems())
+                val submenuItems = menuItem.getSubmenuItems()
+
+                if (submenuItems != null) {
+                    menuBackStack.add(submenuItems)
                 } else {
                     onDrawerItemClick(menuItem)
                 }
@@ -176,7 +181,7 @@ private fun DrawerMenuHeader(
 
 private const val previewMenuTitle = "Make a choice"
 
-open class OnPreviousMenuPreviewParameterProvider : PreviewParameterProvider<(() -> Unit)?> {
+class OnPreviousMenuPreviewParameterProvider : PreviewParameterProvider<(() -> Unit)?> {
     override val values: Sequence<(() -> Unit)?> = sequenceOf(null, {})
 }
 
@@ -190,23 +195,43 @@ fun DrawerMenuHeaderPreview(@PreviewParameter(OnPreviousMenuPreviewParameterProv
     }
 }
 
-open class DrawerMenuPreviewParameterProvider : PreviewParameterProvider<@Composable () -> Unit> {
-    val submenu1: NavMenuItem = object : NavMenuItem.NavMenuItemString("Submenu 1"), NavMenuItem.Submenu {
-        override fun getSubmenuItems(): List<NavMenuItem> = listOf()
+@OptIn(ExperimentalSerializationApi::class)
+private val menuSavedStateConfigForPreview = SavedStateConfiguration {
+    serializersModule = SerializersModule {
+        polymorphic(NavMenuItem::class) {
+            subclass(NavMenuItemImpl::class)
+        }
     }
+}
+
+class DrawerMenuPreviewParameterProvider : PreviewParameterProvider<@Composable () -> Unit> {
 
     val menuItems: List<NavMenuItem> = listOf(
-        submenu1,
-        NavMenuItem.NavMenuItemString("Item 1"),
-        NavMenuItem.NavMenuItemString("Item 2"),
-        NavMenuItem.NavMenuItemString("Item 3")
+        NavMenuItemImpl("Submenu 1", listOf()),
+        NavMenuItemImpl("Item 1"),
+        NavMenuItemImpl("Item 2"),
+        NavMenuItemImpl("Submenu 2", listOf()),
+        NavMenuItemImpl("Item 3")
     )
 
     override val values: Sequence<@Composable () -> Unit> = sequenceOf(
-        { DrawerMenu(DrawerState(DrawerValue.Open), null, menuItems) },
+        {
+            DrawerMenu(
+                DrawerState(DrawerValue.Open),
+                menuItems = menuItems,
+                menuSavedStateConfig = menuSavedStateConfigForPreview
+            )
+        },
         {
             val selectedMenuItem = menuItems[menuItems.lastIndex]
-            DrawerMenu(DrawerState(DrawerValue.Open), previewMenuTitle, menuItems, selectedMenuItem)
+
+            DrawerMenu(
+                DrawerState(DrawerValue.Open),
+                menuTitle = previewMenuTitle,
+                menuItems = menuItems,
+                menuSavedStateConfig = menuSavedStateConfigForPreview,
+                selectedMenuItem = selectedMenuItem
+            )
         }
     )
 }

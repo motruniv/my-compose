@@ -1,20 +1,29 @@
 package com.example.mycompose.data
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.NavKey
+import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.mycompose.R
-import com.example.mycompose.ui.NavMenuItem
+import com.example.mycompose.ui.model.NavMenuItem
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
 
 @Serializable
 sealed class SelectedApp(
     @StringRes val appNameRes: Int,
     @StringRes val infoTextRes: Int = 0
-) : NavMenuItem.NavMenuItemResource(appNameRes), NavKey {
+) : NavMenuItem, NavKey {
+
+    @Composable
+    override fun getItemName(): String = stringResource(appNameRes)
 
     @Serializable
-    object AndroidBasics : SelectedApp(R.string.android_basics), NavMenuItem.Submenu {
+    object AndroidBasics : SelectedApp(R.string.android_basics) {
         override fun getSubmenuItems(): List<SelectedApp> = listOf(
             JuiceTrackerApp
         )
@@ -31,7 +40,7 @@ sealed class SelectedApp(
     //endregion
 
     @Serializable
-    object CodeSnippets : SelectedApp(R.string.code_snippets), NavMenuItem.Submenu {
+    object CodeSnippets : SelectedApp(R.string.code_snippets) {
         override fun getSubmenuItems(): List<SelectedApp> = listOf(
             ListDetailMaterialSceneSnippet,
             AutoAdvancePagerApp
@@ -70,7 +79,7 @@ sealed class SelectedApp(
     )
 
     @Serializable
-    object Miscellaneous : SelectedApp(R.string.miscellaneous), NavMenuItem.Submenu {
+    object Miscellaneous : SelectedApp(R.string.miscellaneous) {
         override fun getSubmenuItems(): List<SelectedApp> = listOf(
             DotLottieAnimations
         )
@@ -87,12 +96,21 @@ sealed class SelectedApp(
     //endregion
 
     companion object {
-        fun getMainMenuItems(): List<SelectedApp> = listOf(
+        val mainMenuItems: List<SelectedApp> = listOf(
             AndroidBasics,
             CodeSnippets,
             ComponentResearchApp,
             IntroCoroutinesApp,
             Miscellaneous
         )
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+val menuSavedStateConfig = SavedStateConfiguration {
+    serializersModule = SerializersModule {
+        polymorphic(NavMenuItem::class) {
+            subclassesOfSealed<SelectedApp>()
+        }
     }
 }
