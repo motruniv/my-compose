@@ -27,37 +27,45 @@ class DiceRollerActivity : ComponentActivity() {
             }
         }
     }
+}
 
-    @Preview
-    @Composable
-    fun DiceRollerApp() {
-        DiceWithButtonAndImage(modifier = Modifier
+@Composable
+fun DiceRollerApp() {
+    DiceWithButtonAndImage(
+        modifier = Modifier
             .fillMaxSize()
-            .wrapContentSize(Alignment.Center))
+            .wrapContentSize(Alignment.Center)
+    )
+}
+
+@Composable
+fun DiceWithButtonAndImage(modifier: Modifier = Modifier) {
+    var result by remember { mutableStateOf(1) }
+
+    val imageResource = when (result) {
+        1 -> R.drawable.dice_1
+        2 -> R.drawable.dice_2
+        3 -> R.drawable.dice_3
+        4 -> R.drawable.dice_4
+        5 -> R.drawable.dice_5
+        else -> R.drawable.dice_6
     }
 
-    @Composable
-    fun DiceWithButtonAndImage(modifier: Modifier = Modifier) {
-        var result by remember { mutableStateOf(1) }
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Image(painter = painterResource(imageResource), contentDescription = result.toString())
 
-        val imageResource = when(result) {
-            1 -> R.drawable.dice_1
-            2 -> R.drawable.dice_2
-            3 -> R.drawable.dice_3
-            4 -> R.drawable.dice_4
-            5 -> R.drawable.dice_5
-            else -> R.drawable.dice_6
-        }
+        Spacer(modifier = Modifier.height(16.dp))
 
-        Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(painter = painterResource(imageResource), contentDescription = result.toString())
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(onClick = { result = (1..6).random() }) {
-                Text(stringResource(R.string.roll))
-            }
+        Button(onClick = { result = (1..6).random() }) {
+            Text(stringResource(R.string.roll))
         }
     }
+}
 
+@Preview
+@Composable
+fun DiceRollerAppPreview() {
+    MyComposeTheme {
+        DiceRollerApp()
+    }
 }

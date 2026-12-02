@@ -101,4 +101,25 @@ class QuickTest {
 
         prn("New list = $list")
     }
+
+    sealed class MySealedClass {
+        sealed class MySealedSubClass : MySealedClass()
+
+        object SubObject1 : MySealedClass()
+        object SubObject2 : MySealedClass()
+        object SubObject3 : MySealedSubClass()
+    }
+
+    @Test
+    fun testSealedClass() {
+        val obj: MySealedClass = MySealedClass.SubObject3
+
+        val res = when(obj) {
+            MySealedClass.SubObject1 -> 1
+            MySealedClass.SubObject2 -> 2
+            MySealedClass.SubObject3 -> 3
+        }
+
+        prn("res = $res")
+    }
 }

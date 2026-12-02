@@ -8,6 +8,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.bluromatic.data.BluromaticRepository
 import com.example.bluromatic.data.WorkManagerBluromaticRepository
 import com.example.dessertrelease.data.UserPreferencesRepository
+import com.example.inventory.data.InventoryDatabase
+import com.example.inventory.data.ItemsRepository
+import com.example.inventory.data.OfflineItemsRepository
 import com.example.juicetracker.data.AppDatabase
 import com.example.juicetracker.data.JuiceRepository
 import com.example.juicetracker.data.RoomJuiceRepository
@@ -20,6 +23,9 @@ import com.example.mycompose.dotlottie.data.DotLottieDatabase
 import com.example.mycompose.dotlottie.data.DotLottieRemote
 import com.example.mycompose.dotlottie.data.LottieAnimationRepository
 import com.example.mycompose.dotlottie.data.LottieAnimationRepositoryImpl
+import com.example.mycompose.marsphotos.data.MarsPhotosRepository
+import com.example.mycompose.marsphotos.data.MarsPhotosRetrofit
+import com.example.mycompose.marsphotos.data.NetworkMarsPhotosRepository
 
 private const val LAYOUT_PREFERENCE_NAME = "layout_preferences"
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
@@ -37,6 +43,8 @@ private val Context.userChoiceDataStore: DataStore<UserChoice> by dataStore(
 )
 
 interface AppContainer {
+    val marsPhotosRepository: MarsPhotosRepository
+    val itemsRepository: ItemsRepository
     val userPreferencesRepository: UserPreferencesRepository
     val userSettingsRepository: UserSettingsRepository
     val userChoiceRepository: UserChoiceRepository
@@ -46,6 +54,14 @@ interface AppContainer {
 }
 
 class AppDataContainer(private val context: Context) : AppContainer {
+    override val marsPhotosRepository: MarsPhotosRepository by lazy {
+        NetworkMarsPhotosRepository(MarsPhotosRetrofit.retrofitService)
+    }
+
+    override val itemsRepository: ItemsRepository by lazy {
+        OfflineItemsRepository(InventoryDatabase.getDatabase(context).itemDao())
+    }
+
     override val userPreferencesRepository: UserPreferencesRepository by lazy {
         UserPreferencesRepository(context.dataStore)
     }

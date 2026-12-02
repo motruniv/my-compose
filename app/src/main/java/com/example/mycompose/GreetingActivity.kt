@@ -22,7 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 
-class MainActivity : ComponentActivity() {
+class GreetingActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -33,7 +33,8 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colors.background
                 ) {
-                    Greeting(name = "Ivan", age = 51)
+                    val appName = stringResource(R.string.app_name)
+                    Greeting(name = "$appName user")
                 }
             }
         }
@@ -41,12 +42,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Greeting(name: String, age: Int, modifier: Modifier = Modifier) {
+fun Greeting(name: String, modifier: Modifier = Modifier) {
     Box(modifier) {
         GreetingImage()
         GreetingText(
             name = name,
-            age = age,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(8.dp)
@@ -55,14 +55,14 @@ fun Greeting(name: String, age: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun GreetingText(name: String, age: Int, modifier: Modifier = Modifier) {
+fun GreetingText(name: String, modifier: Modifier = Modifier) {
     Column(
         verticalArrangement = Arrangement.Top,
 //        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
     ) {
         Text(
-            text = "Hi, my name is $name!",
+            text = "Hi, $name!",
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
 //            textAlign = TextAlign.Center,
@@ -72,7 +72,7 @@ fun GreetingText(name: String, age: Int, modifier: Modifier = Modifier) {
         )
 
         Text(
-            text = "I am $age years old.",
+            text = "About Jetpack Compose",
             fontSize = 24.sp
         )
 
@@ -105,7 +105,7 @@ fun DefaultPreview() {
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colors.background
         ) {
-            Greeting(name = "John", age = 40)
+            Greeting(name = "World")
         }
     }
 }

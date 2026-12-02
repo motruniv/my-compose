@@ -25,17 +25,84 @@ sealed class SelectedApp(
     @Serializable
     object AndroidBasics : SelectedApp(R.string.android_basics) {
         override fun getSubmenuItems(): List<SelectedApp> = listOf(
-            JuiceTrackerApp
+            JuiceTrackerApp,
+            BluromaticScreen,
+            DessertReleaseApp,
+            InventoryApp,
+            MarsPhotosApp,
+            RaceTrackerApp,
+            ReplyApp,
+            CupcakeApp,
+            UnscrambleScreen,
+            WoofApp,
+            AffirmationsGridApp,
+            AffirmationsApp,
+            TipCalculatorScreen,
+            LemonadeApp,
+            DiceRollerApp,
+            QuadrantScreen,
+            GreetingScreen
         )
     }
 
     //region Android Basics
 
     @Serializable
-    object JuiceTrackerApp : SelectedApp(
-        appNameRes = R.string.juice_tracker,
+    sealed class AndroidBasicsSubitem(@StringRes val nameRes: Int) : SelectedApp(
+        appNameRes = nameRes,
         infoTextRes = R.string.android_basics_info_html
     )
+
+    @Serializable
+    object JuiceTrackerApp : AndroidBasicsSubitem(R.string.juice_tracker)
+
+    @Serializable
+    object BluromaticScreen : AndroidBasicsSubitem(R.string.bluromatic)
+
+    @Serializable
+    object DessertReleaseApp : AndroidBasicsSubitem(R.string.dessert_release)
+
+    @Serializable
+    object InventoryApp : AndroidBasicsSubitem(R.string.inventory)
+
+    @Serializable
+    object MarsPhotosApp : AndroidBasicsSubitem(R.string.mars_photos)
+
+    @Serializable
+    object RaceTrackerApp : AndroidBasicsSubitem(R.string.race_tracker)
+
+    @Serializable
+    object ReplyApp : AndroidBasicsSubitem(R.string.reply_app)
+
+    @Serializable
+    object CupcakeApp : AndroidBasicsSubitem(R.string.cupcake)
+
+    @Serializable
+    object UnscrambleScreen : AndroidBasicsSubitem(R.string.unscramble)
+
+    @Serializable
+    object WoofApp : AndroidBasicsSubitem(R.string.woof)
+
+    @Serializable
+    object AffirmationsGridApp : AndroidBasicsSubitem(R.string.affirmations_grid)
+
+    @Serializable
+    object AffirmationsApp : AndroidBasicsSubitem(R.string.affirmations)
+
+    @Serializable
+    object TipCalculatorScreen : AndroidBasicsSubitem(R.string.tip_calculator)
+
+    @Serializable
+    object LemonadeApp : AndroidBasicsSubitem(R.string.lemonade)
+
+    @Serializable
+    object DiceRollerApp : AndroidBasicsSubitem(R.string.dice_roller)
+
+    @Serializable
+    object QuadrantScreen : AndroidBasicsSubitem(R.string.quadrant)
+
+    @Serializable
+    object GreetingScreen : AndroidBasicsSubitem(R.string.greeting)
 
     //endregion
 
